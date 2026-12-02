@@ -1,9 +1,15 @@
 import { expect, it } from 'vitest';
-import { audit, definePolicy, k } from '../src/index';
+import { audit, definePolicy, sourceExpressions } from '../src/index';
 
 it('explains host fallback ignored by strict-dynamic', () => {
   const policy = definePolicy({
-    base: { scripts: [k.nonce, k.strictDynamic, 'https://cdn.example.com'] },
+    base: {
+      scripts: [
+        sourceExpressions.nonce,
+        sourceExpressions.strictDynamic,
+        'https://cdn.example.com',
+      ],
+    },
   });
   expect(
     audit(policy).find((f) => f.ruleId === 'ignored-by-strict-dynamic'),

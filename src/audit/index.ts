@@ -94,24 +94,28 @@ export function audit(
     const hasNonceOrHash = sources.some((s) =>
       /^'(nonce-|sha(?:256|384|512)-)/i.test(s),
     );
-    if (sources.includes("'unsafe-inline'") && !hasNonceOrHash)
+    for (const source of sources.filter(
+      (s) => s.toLowerCase() === "'unsafe-inline'" && !hasNonceOrHash,
+    ))
       findings.push(
         ...sourceFindings(
           policy,
           directive,
-          "'unsafe-inline'",
+          source,
           'script-unsafe-inline',
           'high',
           'Inline scripts are permitted.',
           'Use nonces or hashes and remove unsafe-inline.',
         ),
       );
-    if (sources.includes("'unsafe-eval'"))
+    for (const source of sources.filter(
+      (s) => s.toLowerCase() === "'unsafe-eval'",
+    ))
       findings.push(
         ...sourceFindings(
           policy,
           directive,
-          "'unsafe-eval'",
+          source,
           'script-unsafe-eval',
           'high',
           'Dynamic JavaScript evaluation is permitted.',
@@ -124,7 +128,7 @@ export function audit(
     ) {
       for (const source of sources) {
         if (
-          source === "'self'" ||
+          source.toLowerCase() === "'self'" ||
           source === '*' ||
           /^[a-z][a-z0-9+.-]*:$/i.test(source) ||
           /^(?:[a-z][a-z0-9+.-]*:\/\/)?(?:\*|[a-z0-9*.-]+)(?::(?:\*|\d+))?(?:\/[^\s]*)?$/i.test(
@@ -163,7 +167,11 @@ export function audit(
         );
   }
   const objects = object['object-src'] ?? object['default-src'];
-  if (!objects || objects.length !== 1 || objects[0] !== "'none'")
+  if (
+    !objects ||
+    objects.length !== 1 ||
+    objects[0]?.toLowerCase() !== "'none'"
+  )
     add(
       'missing-object-src',
       'high',
@@ -195,7 +203,39 @@ export function audit(
       'Restrict frame-ancestors to trusted origins.',
       'frame-ancestors',
     );
+  // Small advisory subset informed by Google CSP Evaluator; maintain and review this data.
+  // https://github.com/google/csp-evaluator/tree/master/allowlist_bypasses
+  const knownBypassDomains = [
+    'google.com',
+    'googleapis.com',
+    'googleusercontent.com',
+    'gstatic.com',
+  ];
   for (const row of policy.explain()) {
+    if (
+      ['script-src', 'script-src-elem', 'default-src'].includes(row.directive)
+    ) {
+      const host = row.source
+        .match(/^(?:https?:\/\/)?(?:\*\.)?([a-z0-9.-]+)/i)?.[1]
+        ?.toLowerCase();
+      if (
+        host &&
+        knownBypassDomains.some(
+          (domain) => host === domain || host.endsWith(`.${domain}`),
+        )
+      ) {
+        findings.push({
+          ruleId: 'bypass-host',
+          severity: 'medium',
+          directive: row.directive,
+          source: row.source,
+          ruleSet: row.ruleSet,
+          message:
+            'This script host may expose JSONP or script gadgets that weaken host allowlists.',
+          fix: 'Review the host for JSONP endpoints and script gadgets; prefer nonce or hash authorization.',
+        });
+      }
+    }
     if (/^http:/i.test(row.source))
       findings.push({
         ruleId: 'insecure-scheme',

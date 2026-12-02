@@ -48,6 +48,10 @@ function argsFor(args: string[]): {
     'fail-on',
     'file',
     'base',
+    'language',
+    'api-origins',
+    'report-uri',
+    'mode',
   ]);
   for (let i = 0; i < rest.length; i++) {
     const arg = rest[i]!;
@@ -139,11 +143,18 @@ export async function runCli(
     if (command === 'init') {
       if (!options.yes)
         throw new Error(
-          'This version requires init --yes for default JavaScript setup.',
+          'Use init --yes and optional --language, --api-origins, --report-uri and --mode flags.',
         );
       const files = await initProject(cwd, {
         dryRun: Boolean(options['dry-run']),
         force: Boolean(options.force),
+        language: option(options, 'language') as
+          'javascript' | 'typescript' | undefined,
+        mode: option(options, 'mode') as 'enforce' | 'report-only' | undefined,
+        apiOrigins: option(options, 'api-origins')
+          ?.split(',')
+          .map((origin) => origin.trim()),
+        reportUri: option(options, 'report-uri'),
       });
       io.out(
         `${options['dry-run'] ? 'Would write' : 'Wrote'}:\n${files.join('\n')}\nInstall pretty-csp and Vitest, then configure your server to set policy.headerName and policy.toHeader({ nonce }) on each response.`,

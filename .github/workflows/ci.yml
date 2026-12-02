@@ -1,21 +1,21 @@
-name: CI
+name: Verify and prepare release
 on:
-  push:
   pull_request:
+  push:
+    branches: [main]
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node: [20, 22, 24]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
+        with:
+          version: 10.17.1
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node }}
+          node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
@@ -23,5 +23,6 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test:coverage
       - run: pnpm build
+      - run: npm pack --dry-run
       - run: pnpm --dir examples/express install --ignore-workspace --frozen-lockfile
       - run: pnpm --dir examples/express --ignore-workspace test

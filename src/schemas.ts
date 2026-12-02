@@ -36,25 +36,25 @@ function isSource(value: string): boolean {
   if (
     !value ||
     /[\x00-\x20\x7f;,]/.test(value) ||
-    /^(?:https?|wss?)\/\//i.test(value)
+    /^[a-z][a-z0-9+.-]*\/\//i.test(value)
   )
     return false;
   if (
-    keywords.has(value) ||
+    keywords.has(value.toLowerCase()) ||
     value === NONCE_PLACEHOLDER ||
     value === '*' ||
-    /^(?:https?|wss?):\/\/\*(?::(?:\d+|\*))?(?:\/[^\s;,#?]*)?$/.test(value)
+    /^[a-z][a-z0-9+.-]*:\/\/\*(?::(?:\d+|\*))?(?:\/[^\s;,#?]*)?$/i.test(value)
   )
     return true;
   if (
-    /^'(nonce-[A-Za-z0-9+/_-]+={0,2}|sha(256|384|512)-[A-Za-z0-9+/_-]+={0,2})'$/.test(
+    /^'(nonce-[A-Za-z0-9+/_-]+={0,2}|sha(256|384|512)-[A-Za-z0-9+/_-]+={0,2})'$/i.test(
       value,
     )
   )
     return true;
   if (/^[a-zA-Z][a-zA-Z0-9+.-]*:$/.test(value)) return true;
   // CSP host-source, including scheme-less hosts, optional wildcard, port and path.
-  return /^(?:(?:https?|wss?):\/\/)?(?:\*\.)?(?:[a-zA-Z0-9-]+\.)*[a-zA-Z0-9-]+(?::(?:\d+|\*))?(?:\/[^\s;,#?]*)?$/.test(
+  return /^(?:[a-z][a-z0-9+.-]*:\/\/)?(?:\*\.)?(?:[a-zA-Z0-9-]+\.)*[a-zA-Z0-9-]+(?::(?:\d+|\*))?(?:\/[^\s;,#?]*)?$/i.test(
     value,
   );
 }
@@ -64,7 +64,7 @@ const sourceStringSchema = z
 /** A source string, or a source annotated with a human-readable reason. Risky keywords require a reason. */
 export const sourceEntrySchema = z.union([
   sourceStringSchema.refine(
-    (s) => !risky.has(s),
+    (s) => !risky.has(s.toLowerCase()),
     'Risky keyword requires a reason',
   ),
   z

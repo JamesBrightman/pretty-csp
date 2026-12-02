@@ -52,6 +52,20 @@ describe('testing helpers', () => {
       cspMatchers.toPassAudit(policy, { maxSeverity: 'info' }).message(),
     ).toContain('no-reporting');
   });
+  it('matches snapshots and reports changes', () => {
+    expect(
+      cspMatchers.toMatchCspSnapshot.call(
+        { equals: (a, b) => JSON.stringify(a) === JSON.stringify(b) },
+        policy,
+        cspSnapshot(policy),
+      ).pass,
+    ).toBe(true);
+    expect(
+      cspMatchers.toMatchCspSnapshot
+        .call({ equals: () => false }, policy, cspSnapshot(policy))
+        .message(),
+    ).toContain('differs');
+  });
   it('uses severity thresholds', () => {
     expect(cspMatchers.toPassAudit(policy, { maxSeverity: 'low' }).pass).toBe(
       true,

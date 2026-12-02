@@ -39,6 +39,21 @@ export const cspMatchers = {
         `Expected ${directive} ${url} ${result.status === 'blocked' ? 'not ' : ''}to be blocked; decision: ${result.status}${result.reason ? ` (${result.reason})` : ''}`,
     };
   },
+  toMatchCspSnapshot(
+    this: { equals(actual: unknown, expected: unknown): boolean },
+    policy: Policy,
+    expected: ReturnType<typeof cspSnapshot>,
+  ) {
+    const actual = cspSnapshot(policy);
+    const pass = this.equals(actual, expected);
+    return {
+      pass,
+      message: () =>
+        pass
+          ? 'Expected CSP snapshot to differ from the supplied snapshot'
+          : 'CSP snapshot differs; review and update the committed snapshot',
+    };
+  },
   toPassAudit(policy: Policy, options: { maxSeverity?: Severity } = {}) {
     const ranks: Record<Severity, number> = {
       info: 0,

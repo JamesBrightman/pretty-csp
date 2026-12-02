@@ -70,6 +70,24 @@ describe('CSP3 source matching (§6.7.2.7–12)', () => {
       }).status,
     ).toBe('blocked');
   });
+  it('handles CSP keyword and scheme case without guessing wildcard origins', () => {
+    expect(
+      evaluate(["'SELF'"], 'https://site.example/a', {
+        origin: 'https://site.example',
+      }).status,
+    ).toBe('allowed');
+    expect(evaluate(['HTTPS:'], 'https://cdn.example/a').status).toBe(
+      'allowed',
+    );
+    expect(evaluate(['*'], 'data:image/png;base64,AA==').status).toBe(
+      'indeterminate',
+    );
+    expect(
+      evaluate(['*'], 'data:image/png;base64,AA==', {
+        origin: 'https://site.example',
+      }).status,
+    ).toBe('blocked');
+  });
   it('requires origin for self and schemeless sources', () => {
     expect(evaluate(["'self'"]).status).toBe('indeterminate');
     expect(evaluate(['cdn.example.com']).status).toBe('indeterminate');

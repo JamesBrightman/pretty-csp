@@ -18,7 +18,7 @@ export interface ImportedPolicy {
  * This is a lossless token-level representation, not full CSP grammar validation.
  */
 export function importHeader(header: string): ImportedPolicy {
-  if (/[\x00-\x1f\x7f,]/.test(header))
+  if (/[\x00-\x08\x0a-\x1f\x7f,]/.test(header))
     throw new Error(
       'Header contains a control character or multiple policies; import one policy at a time',
     );
@@ -28,7 +28,7 @@ export function importHeader(header: string): ImportedPolicy {
   for (const segment of header.split(';')) {
     const trimmed = segment.trim();
     if (!trimmed) continue;
-    const [rawName, ...values] = trimmed.split(/ +/);
+    const [rawName, ...values] = trimmed.split(/[ \t]+/);
     if (!rawName || !/^[a-zA-Z][a-zA-Z0-9-]*$/.test(rawName))
       throw new Error(`Invalid directive name: ${rawName ?? ''}`);
     const name = rawName.toLowerCase();
@@ -113,7 +113,9 @@ export function importedPolicyToDraft(
     }
     if (
       !supported.has(directive.name) ||
-      directive.values.includes("'nonce-{nonce}'")
+      directive.values.some(
+        (value) => value.toLowerCase() === "'nonce-{nonce}'",
+      )
     ) {
       throw new Error(
         `Directive ${directive.name} contains unsupported syntax; review manually`,
@@ -128,7 +130,7 @@ export function importedPolicyToDraft(
       );
     }
     const entries = directive.values.map((source) =>
-      risky.has(source)
+      risky.has(source.toLowerCase())
         ? { source, reason: 'Imported legacy policy; review required' }
         : source,
     );

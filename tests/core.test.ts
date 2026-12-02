@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { definePolicy, defineRuleSet } from '../src/core';
-import { generateNonce, k } from '../src/keywords';
+import { generateNonce, sourceExpressions, cspHash } from '../src/keywords';
 import {
   policyConfigSchema,
   ruleSetSchema,
@@ -18,17 +18,17 @@ describe('schemas', () => {
     expect(Object.isFrozen(rule.rules.connect)).toBe(true);
   });
   it.each([
-    { name: '', purpose: 'p', rules: { scripts: [k.self] } },
-    { name: 'x', purpose: '', rules: { scripts: [k.self] } },
+    { name: '', purpose: 'p', rules: { scripts: [sourceExpressions.self] } },
+    { name: 'x', purpose: '', rules: { scripts: [sourceExpressions.self] } },
     { name: 'x', purpose: 'p', rules: {} },
     { name: 'x', purpose: 'p', rules: { scripts: [] } },
     { name: 'x', purpose: 'p', rules: { scripts: ['https//bad.example'] } },
-    { name: 'x', purpose: 'p', rules: { baseUri: [k.self] } },
+    { name: 'x', purpose: 'p', rules: { baseUri: [sourceExpressions.self] } },
     {
       name: 'x',
       purpose: 'p',
       reviewBy: '2027-02-31',
-      rules: { scripts: [k.self] },
+      rules: { scripts: [sourceExpressions.self] },
     },
   ])('rejects malformed rule set %#', (input) => {
     expect(ruleSetSchema.safeParse(input).success).toBe(false);
@@ -59,7 +59,7 @@ describe('schemas', () => {
     ).toBe(false);
     expect(
       policyConfigSchema.safeParse({
-        base: { directives: { 'script-src-elem': [k.self] } },
+        base: { directives: { 'script-src-elem': [sourceExpressions.self] } },
       }).success,
     ).toBe(true);
   });
@@ -71,13 +71,22 @@ describe('schemas', () => {
         rules: { connect: ['bad; injected'] },
       }),
     ).toThrow(/Broken.*rules.connect.0/);
-    const r = { name: 'Same', purpose: 'p', rules: { connect: [k.self] } };
+    const r = {
+      name: 'Same',
+      purpose: 'p',
+      rules: { connect: [sourceExpressions.self] },
+    };
     expect(policyConfigSchema.safeParse({ ruleSets: [r, r] }).success).toBe(
       false,
     );
     expect(() =>
       definePolicy({
-        ruleSets: [{ ...r, rules: { directives: { 'base-uri': [k.self] } } }],
+        ruleSets: [
+          {
+            ...r,
+            rules: { directives: { 'base-uri': [sourceExpressions.self] } },
+          },
+        ],
       }),
     ).toThrow(/Base-only/);
   });
@@ -98,9 +107,9 @@ describe('policy', () => {
       scripts: [{ source: 'https://cdn.example/assets', reason: 'Shared' }],
     },
   };
-  it('deduplicates rendered sources but retains all provenance and path semantics', () => {
+  it('deduplicates rendered sourceExpressions but retains all provenance and path semantics', () => {
     const policy = definePolicy({
-      base: { default: [k.self] },
+      base: { default: [sourceExpressions.self] },
       ruleSets: [second, first],
     });
     expect(policy.toObject()['script-src']).toEqual([
@@ -117,7 +126,7 @@ describe('policy', () => {
     expect(policy.toHeader({ pretty: true })).toContain(';\n');
     expect(
       definePolicy({
-        base: { default: [k.self] },
+        base: { default: [sourceExpressions.self] },
         ruleSets: [first, second],
       }).toHeader(),
     ).toBe(policy.toHeader());
@@ -139,8 +148,8 @@ describe('policy', () => {
   it('requires a valid nonce and supports meta limitations', () => {
     const p = definePolicy({
       base: {
-        scripts: [k.self, k.nonce],
-        frameAncestors: [k.none],
+        scripts: [sourceExpressions.self, sourceExpressions.nonce],
+        frameAncestors: [sourceExpressions.none],
         upgradeInsecureRequests: true,
       },
       reporting: { uri: 'https://report.example/csp', to: 'csp' },
@@ -165,12 +174,12 @@ describe('policy', () => {
       definePolicy({ reporting: { to: 'endpoint;injected' } }),
     ).toThrow();
     for (const source of [
-      k.self,
-      k.nonce,
-      k.strictDynamic,
+      sourceExpressions.self,
+      sourceExpressions.nonce,
+      sourceExpressions.strictDynamic,
       'data:',
       'https://*.example.com:443/path/',
-      k.hash('sha256', 'YWJj'),
+      cspHash('sha256', 'YWJj'),
     ]) {
       expect(sourceEntrySchema.safeParse(source).success).toBe(true);
     }

@@ -22,8 +22,11 @@ import type {
  * Dynamic strings remain subject to runtime Zod validation. */
 export type RequireRiskReasons<T> = T extends { source: string }
   ? T
-  : T extends "'unsafe-inline'" | "'unsafe-eval'" | "'unsafe-hashes'"
-    ? never
+  : T extends string
+    ? Lowercase<T> extends
+        "'unsafe-inline'" | "'unsafe-eval'" | "'unsafe-hashes'"
+      ? never
+      : T
     : T extends object
       ? {
           [K in keyof T]: K extends

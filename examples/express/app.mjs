@@ -1,14 +1,14 @@
 import express from 'express';
-import { definePolicy, generateNonce, k } from 'pretty-csp';
+import { definePolicy, generateNonce, sourceExpressions } from 'pretty-csp';
 
 export const app = express();
 const policy = definePolicy({
   base: {
-    default: [k.self],
-    scripts: [k.nonce, k.strictDynamic],
-    objects: [k.none],
-    baseUri: [k.self],
-    frameAncestors: [k.none],
+    default: [sourceExpressions.self],
+    scripts: [sourceExpressions.nonce, sourceExpressions.strictDynamic],
+    objects: [sourceExpressions.none],
+    baseUri: [sourceExpressions.self],
+    frameAncestors: [sourceExpressions.none],
   },
 });
 

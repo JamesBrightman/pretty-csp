@@ -1,19 +1,19 @@
 import { definePolicy, defineRuleSet } from '../src/core';
-import { k } from '../src/keywords';
+import { sourceExpressions, unsafeInline, unsafeEval } from '../src/keywords';
 
 // This file is checked by tsc; calls are not executed by the test runner.
 function verifyTypes() {
   defineRuleSet({
     name: 'safe',
     purpose: 'test',
-    rules: { scripts: [k.unsafeInline({ reason: 'legacy' })] },
+    rules: { scripts: [unsafeInline({ reason: 'legacy' })] },
   });
-  definePolicy({ base: { scripts: [k.unsafeEval({ reason: 'legacy' })] } });
+  definePolicy({ base: { scripts: [unsafeEval({ reason: 'legacy' })] } });
   defineRuleSet({
     name: "'unsafe-inline'",
     purpose: "'unsafe-inline'",
     tags: ["'unsafe-inline'"],
-    rules: { scripts: [k.self] },
+    rules: { scripts: [sourceExpressions.self] },
   });
   defineRuleSet({
     name: 'unsafe',

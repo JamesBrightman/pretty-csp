@@ -8,7 +8,7 @@ A work-in-progress TypeScript library for expressing Content Security Policies a
 import {
   definePolicy,
   defineRuleSet,
-  k,
+  sourceExpressions,
   generateNonce,
   audit,
 } from 'pretty-csp';
@@ -21,11 +21,15 @@ const assets = defineRuleSet({
 });
 const policy = definePolicy({
   base: {
-    default: [k.self],
-    scripts: [k.self, k.nonce, k.strictDynamic],
-    objects: [k.none],
-    baseUri: [k.self],
-    frameAncestors: [k.none],
+    default: [sourceExpressions.self],
+    scripts: [
+      sourceExpressions.self,
+      sourceExpressions.nonce,
+      sourceExpressions.strictDynamic,
+    ],
+    objects: [sourceExpressions.none],
+    baseUri: [sourceExpressions.self],
+    frameAncestors: [sourceExpressions.none],
   },
   ruleSets: [assets],
   mode: 'report-only',
@@ -39,11 +43,11 @@ const findings = audit(policy);
 
 The application must set the header, propagate the nonce to permitted scripts, and configure reporting endpoints separately. Pretty-printed output is for display, not an HTTP header. Audit findings are advisory, not proof of safety.
 
-`policy.allows(directive, url, options)` returns `allowed`, `blocked`, or `indeterminate`. Nonce, integrity, parser, origin, redirect and ancestor context can affect a browser's result; callers must handle uncertainty. `policy.check()` replays supported violation reports conservatively. `diffPolicies()` compares source attribution and reports a conservative risk assessment. The `pretty-csp/testing` export provides matchers and a snapshot representation for Jest or Vitest.
+`policy.allows(directive, url, options)` returns `allowed`, `blocked`, or `indeterminate`. Nonce, integrity, parser, origin, redirect and ancestor context can affect a browser's result; callers must handle uncertainty. `policy.check()` replays supported violation reports conservatively. `diffPolicies()` compares source attribution and reports a conservative risk assessment. The `pretty-csp/testing` export provides matchers and a snapshot representation for Jest or Vitest. Standard source expressions are grouped under `sourceExpressions`; risky keywords and hashes use named helpers such as `unsafeInline({ reason })` and `cspHash(...)`.
 
 The experimental CLI supports `init --yes`, `print`, `explain`, `audit`, `snapshot`, `diff --base`, `import` and `check-reports`. JavaScript and TypeScript configuration files are executable code and must be trusted. The diff command reads a committed snapshot from the base Git ref instead of executing its configuration. Import preserves header tokens and can emit a supported draft; it does not yet generate grouped rule-set files. The starter uses defaults rather than interactive questions, and `--dry-run` and `--force` control file creation.
 
-Source validation currently rejects some otherwise valid ASCII-case variants of CSP keywords and schemes. Raw directives are limited to supported source-list directives to avoid silently changing unknown directive semantics. The token-level importer retains unsupported directives for manual review. Runtime validation is the security boundary for dynamic values; literal risky keywords passed through the builder receive additional TypeScript checks.
+Raw directives are limited to supported source-list directives to avoid silently changing unknown directive semantics. The token-level importer retains unsupported directives for manual review. Runtime validation is the security boundary for dynamic values; literal risky keywords passed through the builder receive additional TypeScript checks.
 
 ## Development
 
@@ -59,4 +63,4 @@ pnpm test:coverage
 pnpm build
 ```
 
-Open release work includes full CSP grammar and browser conformance, complete audit rules and semantic diff, full migration and interactive CLI scaffolding, browser-verified framework examples, documentation, and passing all coverage gates. The npm name and publishing access remain unverified.
+The implementation passes the local coverage gate, but it is still an experimental pre-release. Remaining release work includes broader browser conformance, a complete maintained bypass-host dataset, domain-grouped import file generation, runnable browser-verified Next.js and Vite projects, npm name ownership verification, and npm Trusted Publisher setup. See [RELEASE.md](RELEASE.md) for the manual provenance publishing workflow and the account steps it requires.

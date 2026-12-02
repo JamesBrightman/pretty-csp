@@ -81,6 +81,31 @@ describe('audit and diff', () => {
       ]),
     );
   });
+  it('warns when a script allowlist includes known bypass-prone hosts', () => {
+    const policy = definePolicy({
+      base: { scripts: ['https://www.google.com'] },
+    });
+    expect(audit(policy)).toContainEqual(
+      expect.objectContaining({
+        ruleId: 'bypass-host',
+        severity: 'medium',
+        source: 'https://www.google.com',
+      }),
+    );
+  });
+  it('audits mixed-case unsafe keywords', () => {
+    const policy = definePolicy({
+      base: {
+        scripts: [
+          { source: "'UNSAFE-INLINE'", reason: 'legacy' },
+          { source: "'Unsafe-Eval'", reason: 'legacy' },
+        ],
+      },
+    });
+    const ids = audit(policy).map((finding) => finding.ruleId);
+    expect(ids).toContain('script-unsafe-inline');
+    expect(ids).toContain('script-unsafe-eval');
+  });
   it('does not flag inline when nonce is present and detects eval and insecure sources', () => {
     const policy = definePolicy({
       base: {

@@ -1,7 +1,6 @@
 {
   "name": "pretty-csp",
   "version": "0.0.0",
-  "private": true,
   "description": "Readable, testable Content Security Policies",
   "license": "MIT",
   "type": "module",
@@ -47,7 +46,9 @@
     "format": "prettier --write .",
     "test": "vitest run --passWithNoTests",
     "test:coverage": "vitest run --coverage --passWithNoTests",
-    "changeset": "changeset"
+    "changeset": "changeset",
+    "release": "npm publish --provenance --access public",
+    "prepublishOnly": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm build"
   },
   "dependencies": {
     "jiti": "^2.7.0",
@@ -67,5 +68,13 @@
   },
   "bin": {
     "pretty-csp": "./dist/cli.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JamesBrightman/pretty-csp.git"
+  },
+  "homepage": "https://github.com/JamesBrightman/pretty-csp#readme",
+  "bugs": {
+    "url": "https://github.com/JamesBrightman/pretty-csp/issues"
   }
 }

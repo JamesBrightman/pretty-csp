@@ -38,6 +38,16 @@ describe('importing headers', () => {
   });
 });
 
+describe('header whitespace', () => {
+  it('accepts tabs between CSP tokens but rejects line breaks', () => {
+    expect(
+      importHeader("img-src\t'self'\thttps://cdn.example").directives[0]
+        ?.values,
+    ).toEqual(["'self'", 'https://cdn.example']);
+    expect(() => importHeader('img-src\nhttps://cdn.example')).toThrow();
+  });
+});
+
 describe('report replay', () => {
   const legacy = {
     'csp-report': {

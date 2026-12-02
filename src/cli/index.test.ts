@@ -130,12 +130,55 @@ describe('CLI commands', () => {
     ).rejects.toThrow();
     expect((await run(['init', '--yes'], dir)).code).toBe(0);
     expect(await readFile(join(dir, 'csp/policy.mjs'), 'utf8')).toContain(
-      "mode: 'report-only'",
+      'mode: "report-only"',
     );
     expect((await run(['init', '--yes'], dir)).errors[0]).toContain(
       'already exists',
     );
     expect((await run(['init', '--yes', '--force'], dir)).code).toBe(0);
+    const typedDir = await mkdtemp(join(tmpdir(), 'pretty-csp-init-ts-'));
+    directories.push(typedDir);
+    expect(
+      (
+        await run(
+          [
+            'init',
+            '--yes',
+            '--language',
+            'typescript',
+            '--api-origins',
+            'https://api.example.com',
+            '--report-uri',
+            'https://report.example/csp',
+            '--mode',
+            'enforce',
+          ],
+          typedDir,
+        )
+      ).code,
+    ).toBe(0);
+    expect(await readFile(join(typedDir, 'csp/policy.ts'), 'utf8')).toContain(
+      'mode: "enforce"',
+    );
+    expect(
+      await readFile(join(typedDir, 'csp/rule-sets/app-api.ts'), 'utf8'),
+    ).toContain('https://api.example.com');
+    expect(
+      (
+        await run(
+          ['init', '--yes', '--api-origins', 'ftp://bad.example'],
+          typedDir,
+        )
+      ).code,
+    ).toBe(1);
+    expect(
+      (
+        await run(
+          ['init', '--yes', '--report-uri', 'javascript:alert(1)'],
+          typedDir,
+        )
+      ).code,
+    ).toBe(1);
   });
   it('loads TypeScript configuration and relative TypeScript imports', async () => {
     const dir = await mkdtemp(join(process.cwd(), 'pretty-csp-ts-'));

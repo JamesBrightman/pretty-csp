@@ -293,7 +293,15 @@ export function matchPolicy(
     script &&
     options.integrity?.length &&
     options.integrity.every((token) =>
-      hashes.some((hash) => hash.slice(1, -1) === token),
+      hashes.some((hash) => {
+        const [hashAlg, hashDigest] = hash.slice(1, -1).split('-', 2);
+        const [tokenAlg, tokenDigest] = token.split('-', 2);
+        return (
+          hashAlg?.toLowerCase() === tokenAlg?.toLowerCase() &&
+          hashDigest !== undefined &&
+          hashDigest === tokenDigest
+        );
+      }),
     )
   )
     return decision('allowed', effective, 'Matching integrity metadata');
