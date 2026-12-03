@@ -195,6 +195,18 @@
   box-shadow: none;
 }
 
+.theme-doc-markdown table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.theme-doc-markdown table code {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
 .pagination-nav {
   margin-top: 2.5rem;
   border-top: 1px solid var(--site-divider);
