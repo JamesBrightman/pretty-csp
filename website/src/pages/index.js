@@ -19,7 +19,7 @@ export default function Home() {
             <Link className="button button--primary" to="/docs/getting-started">
               Get started
             </Link>
-            <Link to="/docs#try-the-policy-builder">Try the playground</Link>
+            <Link to="/playground">Try the playground</Link>
           </div>
         </section>
 

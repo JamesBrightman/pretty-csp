@@ -4,7 +4,7 @@ description: Use pretty-csp to build, extend, and test Content Security Policies
 hide_table_of_contents: true
 ---
 
-import PolicyPlayground from '@site/src/components/PolicyPlayground';
+import Link from '@docusaurus/Link';
 
 A Content Security Policy (CSP) tells the browser which resources a page may load or execute. With `pretty-csp`, you write that policy in TypeScript or JavaScript and generate the header your server sends.
 
@@ -16,8 +16,7 @@ A Content Security Policy (CSP) tells the browser which resources a page may loa
 
 The next release removes header import, policy comparison, violation-report replay, and HTML meta output from `0.1.0`. Create policies explicitly, test requests, and generate response headers.
 
-## Try the policy builder
+## Try it yourself
 
-Toggle the image CDN rule to see how it changes the report-only header. Open **Source breakdown** to see which rule set contributed each source.
-
-<PolicyPlayground />
+<Link to="/playground">Open the playground</Link> to create a policy, extend it
+with named rule sets, and test requests with working code examples.

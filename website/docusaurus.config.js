@@ -44,6 +44,7 @@ const config = {
           position: 'left',
           label: 'Docs',
         },
+        { to: '/playground', label: 'Playground', position: 'left' },
         {
           href: 'https://github.com/JamesBrightman/pretty-csp',
           label: 'GitHub',
