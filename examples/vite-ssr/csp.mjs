@@ -18,7 +18,7 @@ const policy = definePolicy({
 // app. The template renderer must use the same nonce for every script it emits.
 export function applyCsp(response, renderHtml) {
   const nonce = generateNonce();
-  response.setHeader(policy.headerName, policy.toHeader({ nonce }));
+  response.setHeader('Content-Security-Policy', policy.toHeader({ nonce }));
   response.setHeader('Content-Type', 'text/html; charset=utf-8');
   response.end(renderHtml({ nonce }));
 }

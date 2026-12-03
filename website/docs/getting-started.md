@@ -1,6 +1,6 @@
 ---
 title: Getting started
-description: Build a report-only policy, inspect it, and print its response header.
+description: Build a policy, inspect it, and print its response header.
 ---
 
 ## Install
@@ -40,7 +40,6 @@ export const policy = definePolicy({
     frameAncestors: [sourceExpressions.none],
   },
   ruleSets: [imageCdn],
-  mode: 'report-only',
 });
 ```
 
@@ -59,7 +58,7 @@ npx pretty-csp explain --config policy.mjs --rule-set "Image CDN"
 base-uri 'self'; default-src 'self'; frame-ancestors 'none'; img-src 'self' https://cdn.example.com; object-src 'none'
 ```
 
-In code, get the header name from `policy.headerName` and the value from `policy.toHeader()`. This example uses `Content-Security-Policy-Report-Only`, so the browser reports potential violations without enforcing this policy. Your server sets the header and configures reporting separately.
+In your server, set the `Content-Security-Policy` response header to `policy.toHeader()`. The browser enforces that policy. Your server configures reporting endpoints separately when needed.
 
 Next, [test which image URLs the policy allows](testing.md), or [set the header in your server](integrations.md#node-http-server).
 

@@ -25,12 +25,11 @@ const policy = definePolicy({
     scripts: [sourceExpressions.nonce],
     objects: [sourceExpressions.none],
   },
-  mode: 'report-only',
 });
 
 createServer((_request, response) => {
   const nonce = generateNonce();
-  response.setHeader(policy.headerName, policy.toHeader({ nonce }));
+  response.setHeader('Content-Security-Policy', policy.toHeader({ nonce }));
   response.setHeader('Content-Type', 'text/html; charset=utf-8');
   response.end(
     `<!doctype html><title>CSP example</title>
@@ -64,4 +63,4 @@ This is also a snippet today. V2 plans a runnable Vite SSR app and browser check
 
 ## Roll out carefully
 
-Start in report-only mode, inspect browser reports, and verify the policy in your target browsers before enforcement. See [the security model](security-model.md) for limits on what the helper can determine.
+Verify the policy in your target browsers before deploying it to production. See [the security model](security-model.md) for limits on what the helper can determine.

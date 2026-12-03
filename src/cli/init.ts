@@ -11,7 +11,6 @@ export interface InitOptions {
   language?: 'javascript' | 'typescript';
   apiOrigins?: readonly string[];
   reportUri?: string;
-  mode?: 'enforce' | 'report-only';
 }
 /** Create a small owned JS starter. Existing paths require force and symlinks are rejected. */
 export async function initProject(
@@ -21,9 +20,6 @@ export async function initProject(
   const language = options.language ?? 'javascript';
   if (!['javascript', 'typescript'].includes(language))
     throw new Error('language must be javascript or typescript');
-  const mode = options.mode ?? 'report-only';
-  if (!['enforce', 'report-only'].includes(mode))
-    throw new Error('mode must be enforce or report-only');
   const apiOrigins = [...new Set(options.apiOrigins ?? [])];
   for (const origin of apiOrigins) {
     let parsed: URL;
@@ -63,7 +59,6 @@ export async function initProject(
   review.setUTCFullYear(review.getUTCFullYear() + 1);
   const reviewBy = review.toISOString().slice(0, 10);
   const policy = definePolicy({
-    mode,
     ...(options.reportUri ? { reporting: { uri: options.reportUri } } : {}),
     base: {
       default: [sourceExpressions.self],
@@ -111,7 +106,7 @@ export async function initProject(
     : '';
   const files: Record<string, string> = {
     [`csp.config.${extension}`]: `export { policy as default } from './csp/policy${importExtension}';\n`,
-    [`csp/policy.${extension}`]: `import { definePolicy, sourceExpressions } from '@jamesbrightman/pretty-csp';\nimport { appAssets } from './rule-sets/app-assets${importExtension}';\n${apiImport}\nexport const policy = definePolicy({\n  mode: ${JSON.stringify(mode)},\n${reporting}  base: { default: [sourceExpressions.self], scripts: [sourceExpressions.self, sourceExpressions.nonce, sourceExpressions.strictDynamic], objects: [sourceExpressions.none], baseUri: [sourceExpressions.self], frameAncestors: [sourceExpressions.none], upgradeInsecureRequests: true },\n  ruleSets: [appAssets${apiOrigins.length ? ', appApi' : ''}],\n});\n`,
+    [`csp/policy.${extension}`]: `import { definePolicy, sourceExpressions } from '@jamesbrightman/pretty-csp';\nimport { appAssets } from './rule-sets/app-assets${importExtension}';\n${apiImport}\nexport const policy = definePolicy({\n${reporting}  base: { default: [sourceExpressions.self], scripts: [sourceExpressions.self, sourceExpressions.nonce, sourceExpressions.strictDynamic], objects: [sourceExpressions.none], baseUri: [sourceExpressions.self], frameAncestors: [sourceExpressions.none], upgradeInsecureRequests: true },\n  ruleSets: [appAssets${apiOrigins.length ? ', appApi' : ''}],\n});\n`,
     [`csp/rule-sets/app-assets.${extension}`]: `import { defineRuleSet, sourceExpressions } from '@jamesbrightman/pretty-csp';\n\nexport const appAssets = defineRuleSet({ name: 'App assets', purpose: 'Images used by the application', owner: 'TODO: assign owner', reviewBy: '${reviewBy}', rules: { images: [sourceExpressions.self, 'data:', 'blob:'] } });\n`,
     [`csp/policy.test.${extension}`]: `import { readFile } from 'node:fs/promises';\nimport { expect, test } from 'vitest';\nimport { cspMatchers, cspSnapshot } from '@jamesbrightman/pretty-csp/testing';\nimport { policy } from './policy${importExtension}';\n\nexpect.extend(cspMatchers);\ntest('blocks untrusted connections and has no high-risk findings', () => {\n${apiTest}  expect(policy).toBlock('connect', 'https://untrusted.example/', { origin: 'https://site.example', redirectCount: 0 });\n  expect(policy).toPassAudit({ maxSeverity: 'low' });\n});\ntest('matches the reviewed CSP snapshot', async () => {\n  const snapshot = JSON.parse(await readFile(new URL('../csp.snapshot.json', import.meta.url), 'utf8'));\n  expect(policy).toMatchCspSnapshot(snapshot);\n});\n`,
     'csp.snapshot.json': `${JSON.stringify(cspSnapshot(policy), null, 2)}\n`,

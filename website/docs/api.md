@@ -7,13 +7,13 @@ Examples that use `policy` or `imageCdn` import the values from [Getting started
 
 ## Build and compose
 
-| API                                                 | Use it to                                                                                                                                       |
-| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `defineRuleSet(input)`                              | Validate a named group of permissions. Provide `name`, `purpose`, and `rules`. Add `owner`, `docs`, `tags`, `reviewBy`, or `enabled` as needed. |
-| `definePolicy({ base, ruleSets, mode, reporting })` | Validate configuration and create an immutable `Policy`. Use `mode: 'report-only'` for a trial. The default is `'enforce'`.                     |
-| `policy.withRuleSet(ruleSet)`                       | Return a policy with the additional rule set. Names must be unique.                                                                             |
-| `policy.without(name)`                              | Return a policy with that rule set removed.                                                                                                     |
-| `policy.config`                                     | Read the normalized configuration, including rule-set metadata and disabled rule sets.                                                          |
+| API                                           | Use it to                                                                                                                                       |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `defineRuleSet(input)`                        | Validate a named group of permissions. Provide `name`, `purpose`, and `rules`. Add `owner`, `docs`, `tags`, `reviewBy`, or `enabled` as needed. |
+| `definePolicy({ base, ruleSets, reporting })` | Validate configuration and create an immutable `Policy` for the `Content-Security-Policy` response header.                                      |
+| `policy.withRuleSet(ruleSet)`                 | Return a policy with the additional rule set. Names must be unique.                                                                             |
+| `policy.without(name)`                        | Return a policy with that rule set removed.                                                                                                     |
+| `policy.config`                               | Read the normalized configuration, including rule-set metadata and disabled rule sets.                                                          |
 
 ```js
 import { defineRuleSet } from '@jamesbrightman/pretty-csp';
@@ -40,7 +40,6 @@ For dynamic input, use `policyConfigSchema.safeParse(input)` or `ruleSetSchema.s
 
 | API                         | What it returns                                                                                                      |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `policy.headerName`         | `Content-Security-Policy` in enforce mode or `Content-Security-Policy-Report-Only` in report-only mode.              |
 | `policy.toHeader(options?)` | The header value. Pass `{ nonce }` when the policy uses the nonce placeholder. Use `{ pretty: true }` for logs only. |
 | `policy.toObject()`         | Merged directives keyed by CSP name, with deduplicated source lists.                                                 |
 | `policy.explain()`          | Rows with `directive`, `source`, `ruleSet`, and an optional per-source `reason`.                                     |

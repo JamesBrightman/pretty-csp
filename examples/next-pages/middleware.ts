@@ -9,6 +9,6 @@ export function middleware(request: NextRequest) {
   headers.set('x-nonce', nonce);
   headers.set('Content-Security-Policy', csp);
   const response = NextResponse.next({ request: { headers } });
-  response.headers.set(policy.headerName, csp);
+  response.headers.set('Content-Security-Policy', csp);
   return response;
 }

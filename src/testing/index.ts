@@ -77,14 +77,12 @@ export const cspMatchers = {
 
 /** Stable, provenance-aware input for a test runner's built-in snapshot matcher. */
 export function cspSnapshot(policy: Policy): {
-  schemaVersion: 1;
-  mode: 'enforce' | 'report-only';
+  schemaVersion: 2;
   directives: Record<string, string[]>;
   contributors: ReturnType<Policy['explain']>;
 } {
   return {
-    schemaVersion: 1,
-    mode: policy.config.mode,
+    schemaVersion: 2,
     directives: policy.toObject(),
     contributors: policy.explain(),
   };

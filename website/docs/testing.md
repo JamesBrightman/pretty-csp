@@ -37,7 +37,7 @@ node --test policy.test.mjs
 
 Use the page's origin for `'self'`, and pass `redirectCount: 0` when the request has not redirected. For script checks, supply request nonce and integrity information, whether the script was parser-inserted, and the rendered policy nonce when relevant. An explicit empty nonce or integrity list means the request has none. An omitted value means the library may lack enough information.
 
-Check `result.status` explicitly. An `indeterminate` decision means the package cannot settle the check with the available context. Report-only mode uses the same matching logic, so a modeled `blocked` result describes a potential violation even though this policy would only report it.
+Check `result.status` explicitly. An `indeterminate` decision means the package cannot settle the check with the available context.
 
 ## Use Vitest or Jest
 
@@ -67,6 +67,6 @@ test('permits catalog images and has no findings above low severity', () => {
 | `toPassAudit({ maxSeverity })`      | No finding exceeds the severity limit, which defaults to `low`.             |
 | `toMatchCspSnapshot(expected)`      | The policy's snapshot matches a previously captured `cspSnapshot()` object. |
 
-Both request matchers throw when the result is indeterminate. A snapshot records delivery mode, the merged directives, and contributing rule sets. Review a changed snapshot before updating it. The [CLI](cli.md) can save or check a committed JSON snapshot.
+Both request matchers throw when the result is indeterminate. A snapshot records the merged directives and contributing rule sets. Review a changed snapshot before updating it. The [CLI](cli.md) can save or check a committed JSON snapshot.
 
 Run separate browser checks when deploying a policy. See the [security model](security-model.md) for the limits of request matching and audit results.

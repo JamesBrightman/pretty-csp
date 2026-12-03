@@ -109,8 +109,8 @@ describe('CLI commands', () => {
       readFile(join(dir, 'csp.config.mjs'), 'utf8'),
     ).rejects.toThrow();
     expect((await run(['init', '--yes'], dir)).code).toBe(0);
-    expect(await readFile(join(dir, 'csp/policy.mjs'), 'utf8')).toContain(
-      'mode: "report-only"',
+    expect(await readFile(join(dir, 'csp/policy.mjs'), 'utf8')).not.toContain(
+      'mode:',
     );
     expect((await run(['init', '--yes'], dir)).errors[0]).toContain(
       'already exists',
@@ -130,16 +130,14 @@ describe('CLI commands', () => {
             'https://api.example.com',
             '--report-uri',
             'https://report.example/csp',
-            '--mode',
-            'enforce',
           ],
           typedDir,
         )
       ).code,
     ).toBe(0);
-    expect(await readFile(join(typedDir, 'csp/policy.ts'), 'utf8')).toContain(
-      'mode: "enforce"',
-    );
+    expect(
+      await readFile(join(typedDir, 'csp/policy.ts'), 'utf8'),
+    ).not.toContain('mode:');
     expect(
       await readFile(join(typedDir, 'csp/rule-sets/app-api.ts'), 'utf8'),
     ).toContain('https://api.example.com');
@@ -176,6 +174,9 @@ describe('CLI commands', () => {
     });
   });
   it('rejects unimplemented commands and invalid options', async () => {
+    expect(
+      (await run(['init', '--yes', '--mode', 'report-only'])).errors[0],
+    ).toContain('Unknown option --mode');
     expect((await run(['frobnicate'])).errors[0]).toContain(
       'Unsupported command',
     );

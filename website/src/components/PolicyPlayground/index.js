@@ -69,13 +69,12 @@ function RuleSetControls({ includeCdn, includeApi, onCdnChange, onApiChange }) {
 }
 
 export default function PolicyPlayground() {
-  const [mode, setMode] = useState('report-only');
   const [includeCdn, setIncludeCdn] = useState(true);
   const [includeApi, setIncludeApi] = useState(false);
   const [directive, setDirective] = useState('img-src');
   const [url, setUrl] = useState('https://cdn.example.com/product.jpg');
   const [expected, setExpected] = useState('allowed');
-  const basePolicy = definePolicy({ base, mode });
+  const basePolicy = definePolicy({ base });
   let policy = basePolicy;
   if (includeCdn) policy = policy.withRuleSet(imageCdn);
   if (includeApi) policy = policy.withRuleSet(appApi);
@@ -94,7 +93,6 @@ export default function PolicyPlayground() {
 } from '@jamesbrightman/pretty-csp';
 
 export const policy = definePolicy({
-  mode: '${mode}',
   base: {
     default: [sourceExpressions.self],
     images: [sourceExpressions.self],
@@ -104,7 +102,7 @@ export const policy = definePolicy({
   },
 });
 
-console.log(policy.headerName, policy.toHeader());`;
+console.log(policy.toHeader());`;
   const extendCode = `import { defineRuleSet } from '@jamesbrightman/pretty-csp';
 import { policy as basePolicy } from './base-policy.mjs';
 
@@ -161,16 +159,6 @@ test('checks the expected resource permission', () => {
               Start with a same-origin policy. Friendly names map to CSP
               directives; your server sends the generated header.
             </p>
-            <label className={styles.mode}>
-              Delivery mode
-              <select
-                value={mode}
-                onChange={(event) => setMode(event.target.value)}
-              >
-                <option value="report-only">Report only</option>
-                <option value="enforce">Enforce</option>
-              </select>
-            </label>
             <div className={styles.workspace}>
               <div className={styles.code}>
                 <h3>
@@ -181,15 +169,14 @@ test('checks the expected resource permission', () => {
               <div className={styles.output}>
                 <h3>Response header</h3>
                 <div aria-live="polite" aria-atomic="true">
-                  <p className={styles.headerName}>{basePolicy.headerName}</p>
+                  <p className={styles.headerName}>Content-Security-Policy</p>
                   <pre className={styles.headerValue}>
                     {basePolicy.toHeader({ pretty: true })}
                   </pre>
                 </div>
                 <p className={styles.note}>
-                  {mode === 'report-only'
-                    ? 'Report-only mode lets the browser report violations without enforcing this policy.'
-                    : 'Enforce mode tells the browser to block resources that violate this policy.'}
+                  Set this value as the Content-Security-Policy response header
+                  to enforce the policy in the browser.
                 </p>
                 <Link to="/docs/integrations">
                   Set the header in your server →

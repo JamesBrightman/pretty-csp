@@ -33,10 +33,9 @@ const policy = definePolicy({
     frameAncestors: [sourceExpressions.none],
   },
   ruleSets: [imageCdn],
-  mode: 'report-only',
 });
 
-console.log(policy.headerName, policy.toHeader());
+console.log(policy.toHeader());
 console.table(policy.explain());
 
 const image = policy.allows('img-src', 'https://cdn.example.com/product.jpg', {
@@ -58,7 +57,7 @@ To use a published release, install it with `npm install @jamesbrightman/pretty-
 - [Integrations](https://jamesbrightman.github.io/pretty-csp/docs/integrations) shows how to set the header and render a nonce.
 - [CLI](https://jamesbrightman.github.io/pretty-csp/docs/cli) covers starter policies, header output, explanations, audits, and snapshots.
 
-The next release removes header import, policy comparison, violation-report replay, and HTML meta output to focus on creating, extending, and testing policies. When upgrading from `0.1.0`, define policies explicitly, use snapshots to review changes, check requests with `policy.allows()`, and deliver policies through response headers.
+The next release removes header import, policy comparison, violation-report replay, HTML meta output, and delivery mode to focus on creating, extending, and testing policies. When upgrading from `0.1.0`, omit `mode` and set the `Content-Security-Policy` response header to `policy.toHeader()` instead of reading `policy.headerName`. Review and regenerate snapshots for schema version 2 with `pretty-csp snapshot --update` or your test runner's snapshot update command.
 
 Use `pnpm docs:dev` for the local docs site or `pnpm docs:build` for the static output in `website/build`.
 

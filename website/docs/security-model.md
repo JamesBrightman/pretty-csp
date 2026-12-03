@@ -19,7 +19,7 @@ The current matching implementation has not been established as equivalent to br
 - Generate a fresh nonce per response and propagate it to the intended scripts.
 - Do not reuse HTML and a nonce between requests.
 - Configure reporting endpoints separately.
-- Start with report-only policies and inspect reports in supported browsers.
+- Test the policy in supported browsers before deploying it to production.
 - Review every policy before enabling enforcement.
 
 Pretty-printed policy output is for display, not an HTTP header. See [integration examples](integrations.md) and the [release plan](https://github.com/JamesBrightman/pretty-csp/blob/main/RELEASE.md).

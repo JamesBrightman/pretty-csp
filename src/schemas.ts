@@ -181,7 +181,6 @@ export const policyConfigSchema = z
     base: baseSchema.default({}),
     ruleSets: z.array(ruleSetSchema).default([]),
     reporting: reportingSchema.optional(),
-    mode: z.enum(['enforce', 'report-only']).default('enforce'),
   })
   .strict()
   .superRefine((config, ctx) => {

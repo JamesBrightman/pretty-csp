@@ -8,6 +8,12 @@ import {
 } from '../src/schemas';
 
 describe('schemas', () => {
+  it.each(['report-only', 'enforce'])(
+    'rejects the removed delivery mode %s',
+    (mode) => {
+      expect(policyConfigSchema.safeParse({ mode }).success).toBe(false);
+    },
+  );
   it('accepts documented rule sets and provides defaults', () => {
     const rule = defineRuleSet({
       name: 'Analytics',
@@ -164,9 +170,6 @@ describe('policy', () => {
       'report-uri https://report.example/csp',
     );
     expect(p.toHeader({ nonce: 'YWJjZA==' })).toContain('report-to csp');
-    expect(p.headerName).toBe('Content-Security-Policy');
-    const reportOnly = definePolicy({ mode: 'report-only' });
-    expect(reportOnly.headerName).toBe('Content-Security-Policy-Report-Only');
   });
   it('generates base64 nonces from cryptographic randomness', () => {
     expect(generateNonce()).toMatch(/^[A-Za-z0-9+/]{22}==$/);

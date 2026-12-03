@@ -19,7 +19,7 @@ const policy = definePolicy({
 app.use((_req, res, next) => {
   const nonce = generateNonce();
   res.locals.cspNonce = nonce;
-  res.setHeader(policy.headerName, policy.toHeader({ nonce }));
+  res.setHeader('Content-Security-Policy', policy.toHeader({ nonce }));
   next();
 });
 app.get('/', (_req, res) => {

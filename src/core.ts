@@ -35,7 +35,6 @@ export type RequireRiskReasons<T> = T extends { source: string }
             | 'tags'
             | 'reviewBy'
             | 'enabled'
-            | 'mode'
             | 'reporting'
             ? T[K]
             : RequireRiskReasons<T[K]>;
@@ -87,8 +86,6 @@ function entryReason(entry: SourceEntry): string | undefined {
 /** Immutable CSP configuration and its deterministic merged representation. */
 export class Policy {
   readonly config: NormalizedPolicyConfig;
-  readonly headerName:
-    'Content-Security-Policy' | 'Content-Security-Policy-Report-Only';
   constructor(input: PolicyConfig) {
     const result = policyConfigSchema.safeParse(input);
     if (!result.success) {
@@ -111,10 +108,6 @@ export class Policy {
     }
     const config = result.data;
     this.config = freeze(config);
-    this.headerName =
-      config.mode === 'enforce'
-        ? 'Content-Security-Policy'
-        : 'Content-Security-Policy-Report-Only';
     Object.freeze(this);
   }
   /** Sources and their contributing rule sets. Duplicate values retain all contributors. */

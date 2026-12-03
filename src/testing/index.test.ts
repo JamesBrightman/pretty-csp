@@ -76,6 +76,8 @@ describe('testing helpers', () => {
   });
   it('creates a deterministic snapshot retaining ownership', () => {
     const snapshot = cspSnapshot(policy);
+    expect(snapshot.schemaVersion).toBe(2);
+    expect(snapshot).not.toHaveProperty('mode');
     expect(snapshot.directives['connect-src']).toEqual([
       'https://api.example.com',
     ]);

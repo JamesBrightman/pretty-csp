@@ -8,4 +8,4 @@ Node and Express are runnable examples; Next and Vite are integration snippets, 
 - `next-pages/` illustrates forwarding a nonce to `NextScript` in a Pages Router `_document`; the included middleware and policy can be copied into a Pages Router project. Pages must be rendered on request, not pre-rendered as static HTML.
 - `vite-ssr/` shows where an existing Vite SSR server sets the header and passes the nonce into its HTML template. The template must attach the same nonce to scripts it emits.
 
-Framework versions, development tooling and third-party resources may require additional policy directives. Verify in report-only mode first and check browser violations before enforcement. These snippets are not browser-verified framework applications; run your own integration tests in the target runtime.
+Framework versions, development tooling and third-party resources may require additional policy directives. Verify the enforced policy and check browser violations in a test environment before production deployment. These snippets are not browser-verified framework applications; run your own integration tests in the target runtime.

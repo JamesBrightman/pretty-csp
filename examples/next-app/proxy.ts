@@ -10,6 +10,6 @@ export function proxy(request: NextRequest) {
   // Next reads this request header when rendering its own scripts.
   headers.set('Content-Security-Policy', csp);
   const response = NextResponse.next({ request: { headers } });
-  response.headers.set(policy.headerName, csp);
+  response.headers.set('Content-Security-Policy', csp);
   return response;
 }

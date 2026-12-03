@@ -8,7 +8,7 @@ Priorities: testable, readable, extensible. The V1 implementation is present, bu
 
 ## Current status
 
-Version `0.1.0` is published as `@jamesbrightman/pretty-csp`. The next release removes header import, policy comparison, violation-report replay, and HTML meta output to focus on creating, extending, and testing policies. The v0 through v0.5 sections reflect the retained scope. Browser conformance and runnable Next.js and Vite applications remain V2 work. See the [release guide](RELEASE.md) for publishing and Trusted Publisher setup.
+Version `0.1.0` is published as `@jamesbrightman/pretty-csp`. The next release removes header import, policy comparison, violation-report replay, HTML meta output, and delivery mode to focus on creating, extending, and testing policies. Applications set the enforcing `Content-Security-Policy` response header explicitly. The v0 through v0.5 sections reflect the retained scope. Browser conformance and runnable Next.js and Vite applications remain V2 work. See the [release guide](RELEASE.md) for publishing and Trusted Publisher setup.
 
 ## v0: foundation (original setup milestone)
 
@@ -19,7 +19,7 @@ Version `0.1.0` is published as `@jamesbrightman/pretty-csp`. The next release r
 
 ## v0.1: validated policy core
 
-Define public schemas and inferred input/output types first; create valid and invalid fixtures, then implement. Support documented rule sets, safe keyword constructors, immutable policies, enabled flags, merge with all source provenance retained, deterministic output, header name and serialization, explanation, and Web Crypto nonce generation. Export schemas and types. Provide base directives, typed resource keys, a documented raw-directive escape hatch, and reporting configuration. No framework adapters or Node built-ins in core.
+Define public schemas and inferred input/output types first; create valid and invalid fixtures, then implement. Support documented rule sets, safe keyword constructors, immutable policies, enabled flags, merge with all source provenance retained, deterministic header serialization, explanation, and Web Crypto nonce generation. Export schemas and types. Provide base directives, typed resource keys, a documented raw-directive escape hatch, and reporting configuration. No framework adapters or Node built-ins in core.
 
 Acceptance: schema errors identify paths and rule sets; reasons required for unsafe keywords at runtime and wherever TypeScript can enforce them; all contributors survive deduplication; ordering is stable; injection and missing or invalid nonces fail safely; safe path semantics survive serialization. ESM and CJS consumers can import the packed package with declarations. Typecheck, lint, tests and build pass; update README and a changeset.
 
@@ -33,7 +33,7 @@ Acceptance: fixtures cover fallback chains, missing directives, self/origin, str
 
 Build composable audit rules with stable IDs, severity, explanation, fix hint and scoped, reasoned suppressions. Add init, print, explain, audit, and snapshot commands. Configuration files execute code and must come from a trusted project.
 
-Acceptance: each audit rule has positive and negative tests; findings identify directives and contributing rule sets where available. `init --yes` generates a strict report-only starter, working tests and audit-clean output; dry-run makes no writes and existing files are never overwritten without force. CLI exit codes support CI. Printing pretty output is for logs, not HTTP header values.
+Acceptance: each audit rule has positive and negative tests; findings identify directives and contributing rule sets where available. `init --yes` generates a strict starter, working tests and audit-clean output; dry-run makes no writes and existing files are never overwritten without force. CLI exit codes support CI. Printing pretty output is for logs, not HTTP header values.
 
 ## v0.4: retired workflows
 
@@ -41,7 +41,7 @@ Header import and violation-report replay were removed after `0.1.0`. Policy com
 
 ## v0.5: recipes and release readiness
 
-Add runnable Next.js App and Pages Router, Express and Vite SSR examples using the public API, with tests and clear nonce propagation. Document report-only mode, browser compatibility and Reporting API endpoint setup. Review security guidance and release process.
+Add runnable Next.js App and Pages Router, Express and Vite SSR examples using the public API, with tests and clear nonce propagation. Document enforced response headers, browser compatibility and Reporting API endpoint setup. Review security guidance and release process.
 
 Acceptance: examples run and tests pass; browser checks validate enforced nonce policies and CSP violations; package contents, ESM/CJS types and supported runtime matrix are verified. Confirm npm name and ownership, configure trusted publishing and provenance, and only then publish with explicit release readiness.
 
