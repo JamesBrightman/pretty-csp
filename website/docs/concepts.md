@@ -15,7 +15,7 @@ Reuse rule sets across policies. Add one with `policy.withRuleSet(ruleSet)` or r
 
 Rule sets add sources to a directive. If two rule sets contribute the same source, removing one leaves the source contributed by the other. A defined `img-src` also takes precedence over the browser's `default-src` fallback for images. Include `'self'` in the explicit image list if same-origin images still need to load. See the [CSP specification on default sources](https://www.w3.org/TR/CSP3/#directive-default-src).
 
-Teams can extend policy review with [custom audit rules](api.md#audit-and-diff). For example, require each rule set to link to its internal documentation.
+Teams can extend policy review with [custom audit rules](api.md#audit). For example, require each rule set to link to its internal documentation.
 
 ## Testable through assertions and review
 
@@ -23,6 +23,6 @@ Teams can extend policy review with [custom audit rules](api.md#audit-and-diff).
 
 - A request test asks whether a needed URL is allowed or an unrelated URL is blocked.
 - A snapshot records the directives and their contributors so policy changes appear in code review.
-- A diff shows what changed between two policies. An audit highlights patterns that need review.
+- An audit highlights patterns that need review.
 
 See the [security model](security-model.md) for what still needs browser verification.

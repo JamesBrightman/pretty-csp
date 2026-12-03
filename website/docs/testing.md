@@ -67,6 +67,6 @@ test('permits catalog images and has no findings above low severity', () => {
 | `toPassAudit({ maxSeverity })`      | No finding exceeds the severity limit, which defaults to `low`.             |
 | `toMatchCspSnapshot(expected)`      | The policy's snapshot matches a previously captured `cspSnapshot()` object. |
 
-Both request matchers throw when the result is indeterminate. A snapshot records delivery mode, the merged directives, and contributing rule sets. Review a changed snapshot before updating it. The [CLI](cli.md) can save or check a committed JSON snapshot and compare a policy with a base Git ref.
+Both request matchers throw when the result is indeterminate. A snapshot records delivery mode, the merged directives, and contributing rule sets. Review a changed snapshot before updating it. The [CLI](cli.md) can save or check a committed JSON snapshot.
 
 Run separate browser checks when deploying a policy. See the [security model](security-model.md) for the limits of request matching and audit results.

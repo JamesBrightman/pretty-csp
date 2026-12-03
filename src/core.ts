@@ -1,5 +1,3 @@
-import { parseViolationReports, replayReports } from './reports';
-import type { ReplayResult } from './reports';
 import { matchPolicy } from './matching';
 import type { AllowsResult, MatchOptions } from './matching';
 import { z } from 'zod';
@@ -200,18 +198,9 @@ export class Policy {
         : [];
     return contributors.length ? { ...result, contributors } : result;
   }
-  /** Replay supported violation report JSON without inventing missing request context. */
-  check(reports: unknown): ReplayResult[] {
-    return replayReports(this.toObject(), parseViolationReports(reports));
-  }
   /** Render a header value. Pretty output is for display only and is not a valid HTTP header value. */
   toHeader(options: HeaderOptions = {}): string {
-    return this.render(this.toObject(), options);
-  }
-  private render(
-    directives: Record<string, string[]>,
-    options: HeaderOptions,
-  ): string {
+    const directives = this.toObject();
     const hasNonce = Object.values(directives).some((sources) =>
       sources.includes(NONCE_PLACEHOLDER),
     );
@@ -228,19 +217,6 @@ export class Policy {
         return directive + (rendered.length ? ` ${rendered.join(' ')}` : '');
       })
       .join(options.pretty ? ';\n' : '; ');
-  }
-  /** Render a meta policy; report-only is not supported in meta delivery. */
-  toMetaContent(options: HeaderOptions = {}): string {
-    if (this.config.mode === 'report-only')
-      throw new Error(
-        'Report-only policies cannot be delivered in a meta element',
-      );
-    const directives = this.toObject();
-    delete directives['frame-ancestors'];
-    delete directives['report-uri'];
-    delete directives['report-to'];
-    delete directives.sandbox;
-    return this.render(directives, options);
   }
   withRuleSet<const T extends RuleSetInput>(
     ruleSet: T & RequireRiskReasons<T>,

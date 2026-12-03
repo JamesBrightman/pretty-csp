@@ -6,7 +6,7 @@ Build Content Security Policies in TypeScript or JavaScript. Group permissions b
 
 - **Readable.** Give each rule set a name, purpose, and owner. Use `policy.explain()` to trace a source to every rule set that contributed it.
 - **Extendable.** Add or remove reusable rule sets as features change. Write custom audit rules for your team's conventions.
-- **Testable.** Assert which requests should pass, check advisory audit findings, and review policy diffs and snapshots in CI.
+- **Testable.** Assert which requests should pass, check advisory audit findings, and review policy snapshots in CI.
 
 ## Example
 
@@ -53,12 +53,12 @@ Your server sets the header, renders per-response nonces when needed, and config
 To use a published release, install it with `npm install @jamesbrightman/pretty-csp`. To build from source and run a complete example, follow the [Getting started guide](https://jamesbrightman.github.io/pretty-csp/docs/getting-started).
 
 - [Concepts](https://jamesbrightman.github.io/pretty-csp/docs/concepts) explains how rule sets merge and how to review a contribution.
-- [API reference](https://jamesbrightman.github.io/pretty-csp/docs/api) covers policy creation, extension, rendering, audit, diff, and report replay.
+- [API reference](https://jamesbrightman.github.io/pretty-csp/docs/api) covers policy creation, extension, header generation, request checks, and audits.
 - [Testing policies](https://jamesbrightman.github.io/pretty-csp/docs/testing) includes Node and Vitest examples.
 - [Integrations](https://jamesbrightman.github.io/pretty-csp/docs/integrations) shows how to set the header and render a nonce.
-- [CLI](https://jamesbrightman.github.io/pretty-csp/docs/cli) covers starter policies, audits, diffs, and snapshots.
+- [CLI](https://jamesbrightman.github.io/pretty-csp/docs/cli) covers starter policies, header output, explanations, audits, and snapshots.
 
-The next release removes header import to focus on creating, extending, and testing policies. If you used the importer in `0.1.0`, replace it with an explicit `definePolicy()` configuration before upgrading.
+The next release removes header import, policy comparison, violation-report replay, and HTML meta output to focus on creating, extending, and testing policies. When upgrading from `0.1.0`, define policies explicitly, use snapshots to review changes, check requests with `policy.allows()`, and deliver policies through response headers.
 
 Use `pnpm docs:dev` for the local docs site or `pnpm docs:build` for the static output in `website/build`.
 

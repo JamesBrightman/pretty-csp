@@ -19,7 +19,7 @@
     <rect x="658" y="132" width="220" height="230" rx="18" fill="#941F2B"/>
     <text x="768" y="205" fill="#F5E8C8" font-family="Lobster, Pacifico, 'Brush Script MT', cursive" font-size="42" font-style="italic">pretty-csp</text>
     <text x="768" y="250" fill="#FFF9EA" font-size="18" font-weight="700">MERGE &amp; EXPLAIN</text>
-    <text x="768" y="294" fill="#FFF9EA" font-size="17">Build · diff · audit</text>
+    <text x="768" y="294" fill="#FFF9EA" font-size="17">Build · test · audit</text>
 
     <rect x="916" y="132" width="242" height="230" rx="18" fill="#FFF9EA" stroke="#D8B765" stroke-width="3"/>
     <text x="1037" y="184" fill="#78313A" font-size="25" font-weight="700">REVIEW OUTPUT</text>

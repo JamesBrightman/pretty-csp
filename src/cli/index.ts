@@ -8,15 +8,13 @@ import type { Severity } from '../audit';
 import type { Policy } from '../core';
 import { cspSnapshot } from '../testing';
 import { initProject } from './init';
-import { diffSnapshot, readGitSnapshot } from './diff';
-import { parseViolationReports, replayReports } from '../reports';
 
 export interface CliIo {
   out(message: string): void;
   error(message: string): void;
 }
 const help =
-  'Usage: pretty-csp <init|print|explain|audit|snapshot|diff|check-reports> [--config path] [options]';
+  'Usage: pretty-csp <init|print|explain|audit|snapshot> [--config path] [options]';
 const severities: Record<Severity, number> = {
   info: 0,
   low: 1,
@@ -26,11 +24,9 @@ const severities: Record<Severity, number> = {
 function argsFor(args: string[]): {
   command: string;
   options: Record<string, string | boolean>;
-  positional?: string;
 } {
   const [command = 'help', ...rest] = args;
   const options: Record<string, string | boolean> = {};
-  let positional: string | undefined;
   const flags = new Set([
     'pretty',
     'update',
@@ -46,7 +42,6 @@ function argsFor(args: string[]): {
     'rule-set',
     'fail-on',
     'file',
-    'base',
     'language',
     'api-origins',
     'report-uri',
@@ -54,12 +49,7 @@ function argsFor(args: string[]): {
   ]);
   for (let i = 0; i < rest.length; i++) {
     const arg = rest[i]!;
-    if (!arg.startsWith('--')) {
-      if (command !== 'check-reports' || positional !== undefined)
-        throw new Error(`Unexpected argument: ${arg}`);
-      positional = arg;
-      continue;
-    }
+    if (!arg.startsWith('--')) throw new Error(`Unexpected argument: ${arg}`);
     const key = arg.slice(2);
     if (flags.has(key)) options[key] = true;
     else if (values.has(key)) {
@@ -72,7 +62,6 @@ function argsFor(args: string[]): {
   return {
     command,
     options,
-    ...(positional === undefined ? {} : { positional }),
   };
 }
 function option(
@@ -118,22 +107,12 @@ export async function runCli(
   ) => Promise<{ default?: unknown; policy?: unknown }> = loadConfigFile,
 ): Promise<number> {
   try {
-    const { command, options, positional } = argsFor(args);
+    const { command, options } = argsFor(args);
     if (command === 'help' || options.help) {
       io.out(help);
       return 0;
     }
-    if (
-      ![
-        'init',
-        'print',
-        'explain',
-        'audit',
-        'snapshot',
-        'diff',
-        'check-reports',
-      ].includes(command)
-    )
+    if (!['init', 'print', 'explain', 'audit', 'snapshot'].includes(command))
       throw new Error(`Unsupported command: ${command}. ${help}`);
     if (command === 'init') {
       if (!options.yes)
@@ -170,26 +149,6 @@ export async function runCli(
       throw new Error(
         'Config must export a Policy as default, as policy, or as default.policy',
       );
-    if (command === 'diff') {
-      const ref = option(options, 'base');
-      if (!ref)
-        throw new Error(
-          'diff requires --base <git-ref> and a committed csp.snapshot.json at the repository root',
-        );
-      const result = diffSnapshot(await readGitSnapshot(ref, cwd), policy);
-      io.out(JSON.stringify(result, null, 2));
-      return 0;
-    }
-    if (command === 'check-reports') {
-      if (!positional) throw new Error('check-reports requires a JSON file');
-      const contents = await readFile(resolve(cwd, positional), 'utf8');
-      const results = replayReports(
-        policy.toObject(),
-        parseViolationReports(contents),
-      );
-      io.out(JSON.stringify(results, null, 2));
-      return results.some(({ result }) => result.status !== 'allowed') ? 1 : 0;
-    }
     if (command === 'print') {
       io.out(
         policy.toHeader({

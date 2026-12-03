@@ -38,28 +38,23 @@ For dynamic input, use `policyConfigSchema.safeParse(input)` or `ruleSetSchema.s
 
 ## Render and inspect
 
-| API                              | What it returns                                                                                                                                                                     |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `policy.headerName`              | `Content-Security-Policy` in enforce mode or `Content-Security-Policy-Report-Only` in report-only mode.                                                                             |
-| `policy.toHeader(options?)`      | The header value. Pass `{ nonce }` when the policy uses the nonce placeholder. Use `{ pretty: true }` for logs only.                                                                |
-| `policy.toObject()`              | Merged directives keyed by CSP name, with deduplicated source lists.                                                                                                                |
-| `policy.explain()`               | Rows with `directive`, `source`, `ruleSet`, and an optional per-source `reason`.                                                                                                    |
-| `policy.toMetaContent(options?)` | Content for an enforcing CSP meta element. The method rejects report-only mode and omits directives unavailable in this form, including `frame-ancestors` and reporting directives. |
-| `generateNonce()`                | A fresh random base64 nonce. Use the same value in the header and intended script elements for one response.                                                                        |
+| API                         | What it returns                                                                                                      |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `policy.headerName`         | `Content-Security-Policy` in enforce mode or `Content-Security-Policy-Report-Only` in report-only mode.              |
+| `policy.toHeader(options?)` | The header value. Pass `{ nonce }` when the policy uses the nonce placeholder. Use `{ pretty: true }` for logs only. |
+| `policy.toObject()`         | Merged directives keyed by CSP name, with deduplicated source lists.                                                 |
+| `policy.explain()`          | Rows with `directive`, `source`, `ruleSet`, and an optional per-source `reason`.                                     |
+| `generateNonce()`           | A fresh random base64 nonce. Use the same value in the header and intended script elements for one response.         |
 
 For example, `policy.toObject()['img-src']` lists the effective image source tokens, while `policy.explain().filter((row) => row.directive === 'img-src')` shows where each one came from. See [server integrations](integrations.md) for attaching a header and rendering a nonce.
 
-## Audit and diff
+## Audit
 
-`audit(policy, options?)` lists findings with a rule ID, severity, explanation, and suggested fix. `diffPolicies(before, after)` compares directive contributions and delivery mode and returns a conservative risk assessment. Neither result establishes how a browser will enforce the policy.
+`audit(policy, options?)` lists findings with a rule ID, severity, explanation, and suggested fix. Findings are advisory and do not establish how a browser will enforce the policy.
 
 ```js
-import { audit, diffPolicies } from '@jamesbrightman/pretty-csp';
+import { audit } from '@jamesbrightman/pretty-csp';
 import { policy } from './policy.mjs';
-
-const candidate = policy.without('Image CDN');
-console.table(diffPolicies(policy, candidate).changes);
-// The Image CDN contribution to img-src is removed.
 
 const requireDocs = {
   id: 'team-docs-link',
@@ -80,27 +75,26 @@ console.table(audit(policy, { rules: [requireDocs] }));
 
 Use `rules` to add custom checks alongside built-in ones. A `suppressions` entry requires a `ruleId`, `ruleSet`, and a written `reason`. It applies only to findings matching that rule and rule set.
 
-## Check requests and replay reports
+## Check requests
 
 `policy.allows(directive, url, options?)` returns `allowed`, `blocked`, or `indeterminate` in `status`, with the effective directive, matched source, and contributors when available. `matchPolicy(directives, directive, url, options?)` also accepts a directive map directly. Use the [testing guide](testing.md) for request context and examples.
 
-`policy.check(input)` accepts supported browser CSP reports and Sentry CSP events as JSON text or objects. It returns a normalized report and a decision for each entry. For example, this replays an image request from a different origin against the starter policy.
+For example, check whether an image from another origin is permitted:
 
 ```js
 import { policy } from './policy.mjs';
 
-const [replay] = policy.check({
-  'csp-report': {
-    'effective-directive': 'img-src',
-    'blocked-uri': 'https://other.example.com/banner.png',
-    'document-uri': 'https://shop.example.com/products',
+const result = policy.allows(
+  'img-src',
+  'https://other.example.com/banner.png',
+  {
+    origin: 'https://shop.example.com',
+    redirectCount: 0,
   },
-});
+);
 
-console.log(replay.result.status); // blocked
+console.log(result.status); // blocked
 ```
-
-Use `parseViolationReports(input)` to normalize individual reports or arrays and `replayReports(directives, reports)` to replay normalized reports against a directive map. Reports can omit request context, so keep indeterminate results visible for review.
 
 ## Test a policy
 

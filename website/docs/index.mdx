@@ -10,11 +10,11 @@ A Content Security Policy (CSP) tells the browser which resources a page may loa
 
 - **Readable.** Group permissions by feature, record why they exist, and see which rule set contributes each source.
 - **Extendable.** Add or remove a feature's permissions as a reusable rule set. Add your own audit rules for team conventions.
-- **Testable.** Assert which requests the policy should allow or block. Review changes with audits, diffs, and snapshots.
+- **Testable.** Assert which requests the policy should allow or block. Review changes with audits and snapshots.
 
 [Build your first policy](getting-started.md), look up an operation in the [API reference](api.md), or [test the policy](testing.md).
 
-The next release removes the header import tools included in `0.1.0`. Create policies with `definePolicy()` and reusable rule sets.
+The next release removes header import, policy comparison, violation-report replay, and HTML meta output from `0.1.0`. Create policies explicitly, test requests, and generate response headers.
 
 ## Try the policy builder
 

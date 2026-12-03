@@ -145,7 +145,7 @@ describe('policy', () => {
     expect(next.explain().some((row) => row.ruleSet === 'Third')).toBe(true);
     expect(Object.isFrozen(initial.config)).toBe(true);
   });
-  it('requires a valid nonce and supports meta limitations', () => {
+  it('requires a valid nonce and preserves response header directives', () => {
     const p = definePolicy({
       base: {
         scripts: [sourceExpressions.self, sourceExpressions.nonce],
@@ -157,13 +157,16 @@ describe('policy', () => {
     expect(() => p.toHeader()).toThrow(/nonce/);
     expect(() => p.toHeader({ nonce: 'bad\r\nX: value' })).toThrow(/nonce/);
     expect(p.toHeader({ nonce: 'YWJjZA==' })).toContain("'nonce-YWJjZA=='");
-    expect(p.toMetaContent({ nonce: 'YWJjZA==' })).not.toMatch(
-      /frame-ancestors|report-uri|report-to/,
+    expect(p.toHeader({ nonce: 'YWJjZA==' })).toContain(
+      "frame-ancestors 'none'",
     );
+    expect(p.toHeader({ nonce: 'YWJjZA==' })).toContain(
+      'report-uri https://report.example/csp',
+    );
+    expect(p.toHeader({ nonce: 'YWJjZA==' })).toContain('report-to csp');
     expect(p.headerName).toBe('Content-Security-Policy');
     const reportOnly = definePolicy({ mode: 'report-only' });
     expect(reportOnly.headerName).toBe('Content-Security-Policy-Report-Only');
-    expect(() => reportOnly.toMetaContent()).toThrow(/Report-only/);
   });
   it('generates base64 nonces from cryptographic randomness', () => {
     expect(generateNonce()).toMatch(/^[A-Za-z0-9+/]{22}==$/);

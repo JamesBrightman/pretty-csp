@@ -89,32 +89,15 @@ describe('CLI commands', () => {
     ).toBe(1);
     expect(out[0]).toContain('Config must export');
   });
-  it('reports header import as an unsupported command', async () => {
-    const result = await run(['import']);
-    expect(result.code).toBe(1);
-    expect(result.errors[0]).toContain('Unsupported command: import');
-    expect((await run(['help'])).out[0]).not.toContain('|import|');
-  });
-  it('replays reports and fails when a request is blocked or uncertain', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'pretty-csp-reports-'));
-    directories.push(dir);
-    await writeFile(
-      join(dir, 'reports.json'),
-      JSON.stringify({
-        'csp-report': {
-          'effective-directive': 'connect-src',
-          'blocked-uri': 'https://untrusted.example/path',
-          'document-uri': 'https://site.example/',
-        },
-      }),
-    );
-    const result = await run(['check-reports', 'reports.json'], dir);
-    expect(result.code).toBe(1);
-    expect(JSON.parse(result.out[0]!)[0].result.status).toBe('blocked');
-    expect((await run(['check-reports'], dir)).errors[0]).toContain(
-      'requires a JSON file',
-    );
-  });
+  it.each(['import', 'diff', 'check-reports'])(
+    'rejects the removed %s command',
+    async (command) => {
+      const result = await run([command]);
+      expect(result.code).toBe(1);
+      expect(result.errors[0]).toContain(`Unsupported command: ${command}`);
+      expect((await run(['help'])).out[0]).not.toContain(command);
+    },
+  );
   it('scaffolds only on request, refuses overwrites and supports dry-run', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'pretty-csp-init-'));
     directories.push(dir);

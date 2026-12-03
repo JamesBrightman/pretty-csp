@@ -8,7 +8,7 @@ Priorities: testable, readable, extensible. The V1 implementation is present, bu
 
 ## Current status
 
-Version `0.1.0` is published as `@jamesbrightman/pretty-csp`. The next release removes header import and focuses on creating, extending, and testing policies. The v0 through v0.5 sections record the original implementation plan. Browser conformance and runnable Next.js and Vite applications remain V2 work. See the [release guide](RELEASE.md) for publishing and Trusted Publisher setup.
+Version `0.1.0` is published as `@jamesbrightman/pretty-csp`. The next release removes header import, policy comparison, violation-report replay, and HTML meta output to focus on creating, extending, and testing policies. The v0 through v0.5 sections reflect the retained scope. Browser conformance and runnable Next.js and Vite applications remain V2 work. See the [release guide](RELEASE.md) for publishing and Trusted Publisher setup.
 
 ## v0: foundation (original setup milestone)
 
@@ -29,21 +29,19 @@ Implement directive-specific fallback and source matching from CSP Level 3 with 
 
 Acceptance: fixtures cover fallback chains, missing directives, self/origin, strict-dynamic and missing context. Tests distinguish allowed, blocked and indeterminate; snapshots expose source provenance and do not churn on equivalent input.
 
-## v0.3: audit, diff and CLI foundation
+## v0.3: audit and CLI foundation
 
-Build composable audit rules with stable IDs, severity, explanation, fix hint and scoped, reasoned suppressions. Implement semantic diff with source and provenance changes, and conservative risk assessment when broadening cannot be proven. Add init, print, explain, audit, snapshot and diff commands; define Git-ref loading and failure behavior without executing untrusted code implicitly.
+Build composable audit rules with stable IDs, severity, explanation, fix hint and scoped, reasoned suppressions. Add init, print, explain, audit, and snapshot commands. Configuration files execute code and must come from a trusted project.
 
-Acceptance: each audit rule has positive and negative tests; changes identify directives and owners. `init --yes` generates a strict report-only starter, working tests and audit-clean output; dry-run makes no writes and existing files are never overwritten without force. CLI exit codes support CI. Printing pretty output is for logs, not HTTP header values.
+Acceptance: each audit rule has positive and negative tests; findings identify directives and contributing rule sets where available. `init --yes` generates a strict report-only starter, working tests and audit-clean output; dry-run makes no writes and existing files are never overwritten without force. CLI exit codes support CI. Printing pretty output is for logs, not HTTP header values.
 
-## v0.4: report replay
+## v0.4: retired workflows
 
-Parse supported browser and Sentry reports and replay them against an explicitly defined policy. Return indeterminate outcomes when reports lack required context. The original header migration work was removed after `0.1.0`.
-
-Acceptance: malformed inputs and unsupported report shapes produce actionable errors. Replay preserves uncertainty when request context is incomplete.
+Header import and violation-report replay were removed after `0.1.0`. Policy comparison and HTML meta output were also removed. Keep policy creation explicit, test requests with `allows()` or test matchers, review snapshots, and deliver policies through response headers.
 
 ## v0.5: recipes and release readiness
 
-Add runnable Next.js App and Pages Router, Express and Vite SSR examples using the public API, with tests and clear nonce propagation. Document report-only, meta restrictions, browser compatibility and Reporting API endpoint setup. Review security guidance and release process.
+Add runnable Next.js App and Pages Router, Express and Vite SSR examples using the public API, with tests and clear nonce propagation. Document report-only mode, browser compatibility and Reporting API endpoint setup. Review security guidance and release process.
 
 Acceptance: examples run and tests pass; browser checks validate enforced nonce policies and CSP violations; package contents, ESM/CJS types and supported runtime matrix are verified. Confirm npm name and ownership, configure trusted publishing and provenance, and only then publish with explicit release readiness.
 
@@ -81,7 +79,7 @@ These tasks are not V2 browser-conformance deliverables, but must be resolved or
 
 ## Current scope
 
-Creation, extension, and testing are the package's focus. The header importer introduced in the original V3 iteration was removed after 0.1.0. Keep policy configuration explicit and use named rule sets, request assertions, audits, diffs, and snapshots to review changes.
+Creation, extension, and testing are the package's focus. Header import, policy comparison, violation-report replay, and HTML meta output were removed after `0.1.0`. Keep policy configuration explicit and use named rule sets, request assertions, audits, and snapshots to review changes.
 
 ## Cross-cutting quality gates
 

@@ -14,15 +14,13 @@ npx pretty-csp --help
 
 The npm package is named `@jamesbrightman/pretty-csp` and its CLI command is `pretty-csp`. In npm scripts, use `pretty-csp` directly. A global install also makes `pretty-csp` available directly in your terminal.
 
-| Command                | Purpose                                                                                                   |
-| ---------------------- | --------------------------------------------------------------------------------------------------------- |
-| `init --yes`           | Create a starter policy and rule sets. Preview with `--dry-run`. Use `--force` to replace existing files. |
-| `print`                | Serialize a policy as a response-header value.                                                            |
-| `explain`              | Show merged permissions with their contributors.                                                          |
-| `audit`                | Display advisory findings. Use `--fail-on high` to set the failure threshold.                             |
-| `snapshot`             | Check a committed snapshot. Use `--update` after reviewing a policy change.                               |
-| `diff --base <ref>`    | Compare with a committed snapshot from another Git ref.                                                   |
-| `check-reports <file>` | Replay supported violation reports against a policy.                                                      |
+| Command      | Purpose                                                                                                   |
+| ------------ | --------------------------------------------------------------------------------------------------------- |
+| `init --yes` | Create a starter policy and rule sets. Preview with `--dry-run`. Use `--force` to replace existing files. |
+| `print`      | Serialize a policy as a response-header value.                                                            |
+| `explain`    | Show merged permissions with their contributors.                                                          |
+| `audit`      | Display advisory findings. Use `--fail-on high` to set the failure threshold.                             |
+| `snapshot`   | Check a committed snapshot. Use `--update` after reviewing a policy change.                               |
 
 JavaScript and TypeScript configuration files execute as code. Only load configurations you trust.
 

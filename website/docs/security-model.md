@@ -13,8 +13,6 @@ The current matching implementation has not been established as equivalent to br
 
 `policy.allows(directive, url, options)` can return `allowed`, `blocked`, or `indeterminate`. Nonces, integrity metadata, parser behavior, redirects, origins, and ancestor context affect browser decisions. Supply relevant context and keep indeterminate results visible in your application or tests.
 
-`policy.check()` replays supported reports conservatively. Reports may omit information needed to reproduce the browser decision. Unsupported data should remain a review item rather than being treated as a pass.
-
 ## Application responsibilities
 
 - Set the actual response header in the server or edge runtime.
