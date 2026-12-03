@@ -2,6 +2,8 @@
 
 ## 0.1.0
 
+First public release as `@jamesbrightman/pretty-csp`. The installed command is `pretty-csp`.
+
 ### Minor Changes
 
 - 375b504: Expose `sourceExpressions` and named helpers for risky keywords and hashes in the first public API.

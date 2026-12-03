@@ -7,6 +7,8 @@ The experimental `pretty-csp` CLI can initialize, print, explain, audit, snapsho
 
 From a [built checkout](getting-started.md#build-from-source), run it as `node dist/cli.js`. Use `--config path` to select a policy file that exports a policy.
 
+To run the npm release without installing it in your project first, use `npx @jamesbrightman/pretty-csp`.
+
 | Command             | Purpose                                                                                               |
 | ------------------- | ----------------------------------------------------------------------------------------------------- |
 | `init`              | Create starter files; `--yes` uses defaults, `--dry-run` previews, and `--force` permits overwriting. |
@@ -36,4 +38,4 @@ Resource hosts with the same registrable domain share a rule set. The Public Suf
 
 Omit `--output` to print a JSON draft. Empty, duplicate, and unsupported directives require manual review. A captured nonce prevents writing files because a deployed policy needs a fresh nonce for each response.
 
-Run `pretty-csp --help` for the current command syntax. The CLI is experimental and may change before the first release.
+Run `npx @jamesbrightman/pretty-csp --help` for the current command syntax. The CLI is experimental and may change between releases.

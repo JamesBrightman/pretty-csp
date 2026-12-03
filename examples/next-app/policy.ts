@@ -1,4 +1,4 @@
-import { definePolicy, sourceExpressions } from 'pretty-csp';
+import { definePolicy, sourceExpressions } from '@jamesbrightman/pretty-csp';
 
 export const policy = definePolicy({
   base: {

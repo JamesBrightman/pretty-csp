@@ -1,4 +1,8 @@
-import { definePolicy, generateNonce, sourceExpressions } from 'pretty-csp';
+import {
+  definePolicy,
+  generateNonce,
+  sourceExpressions,
+} from '@jamesbrightman/pretty-csp';
 
 const policy = definePolicy({
   base: {

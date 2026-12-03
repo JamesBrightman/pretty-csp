@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { generateNonce } from 'pretty-csp';
+import { generateNonce } from '@jamesbrightman/pretty-csp';
 import { policy } from './policy';
 
 export function middleware(request: NextRequest) {

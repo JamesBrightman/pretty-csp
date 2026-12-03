@@ -11,7 +11,11 @@ Build Content Security Policies in TypeScript or JavaScript. Group permissions b
 ## Example
 
 ```ts
-import { definePolicy, defineRuleSet, sourceExpressions } from 'pretty-csp';
+import {
+  definePolicy,
+  defineRuleSet,
+  sourceExpressions,
+} from '@jamesbrightman/pretty-csp';
 
 const imageCdn = defineRuleSet({
   name: 'Image CDN',
@@ -46,7 +50,7 @@ Your server sets the header, renders per-response nonces when needed, and config
 
 ## Documentation
 
-To use a published release, install it with `npm install pretty-csp`. To build from source and run a complete example, follow the [Getting started guide](https://jamesbrightman.github.io/pretty-csp/docs/getting-started).
+To use a published release, install it with `npm install @jamesbrightman/pretty-csp`. To build from source and run a complete example, follow the [Getting started guide](https://jamesbrightman.github.io/pretty-csp/docs/getting-started).
 
 - [Concepts](https://jamesbrightman.github.io/pretty-csp/docs/concepts) explains how rule sets merge and how to review a contribution.
 - [API reference](https://jamesbrightman.github.io/pretty-csp/docs/api) covers policy creation, rendering, audit, diff, report replay, and import.

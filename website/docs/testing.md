@@ -45,7 +45,7 @@ In an existing JavaScript test file, register `cspMatchers` with your runner's `
 
 ```js
 import { expect, test } from 'vitest';
-import { cspMatchers, cspSnapshot } from 'pretty-csp/testing';
+import { cspMatchers, cspSnapshot } from '@jamesbrightman/pretty-csp/testing';
 import { policy } from './policy.mjs';
 
 expect.extend(cspMatchers);

@@ -13,7 +13,11 @@ If a policy includes `sourceExpressions.nonce`, generate a fresh nonce inside th
 
 ```js
 import { createServer } from 'node:http';
-import { definePolicy, generateNonce, sourceExpressions } from 'pretty-csp';
+import {
+  definePolicy,
+  generateNonce,
+  sourceExpressions,
+} from '@jamesbrightman/pretty-csp';
 
 const policy = definePolicy({
   base: {

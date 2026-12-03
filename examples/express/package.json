@@ -8,6 +8,6 @@
   },
   "dependencies": {
     "express": "^5.1.0",
-    "pretty-csp": "file:../.."
+    "@jamesbrightman/pretty-csp": "file:../.."
   }
 }

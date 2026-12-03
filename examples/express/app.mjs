@@ -1,5 +1,9 @@
 import express from 'express';
-import { definePolicy, generateNonce, sourceExpressions } from 'pretty-csp';
+import {
+  definePolicy,
+  generateNonce,
+  sourceExpressions,
+} from '@jamesbrightman/pretty-csp';
 
 export const app = express();
 const policy = definePolicy({

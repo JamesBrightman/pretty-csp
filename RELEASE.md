@@ -8,10 +8,10 @@ Once the tarball is reviewed, sign in to npm with the intended maintainer accoun
 
 ```sh
 npm login
-npm publish ./pretty-csp-0.1.0.tgz --access public
+npm publish ./jamesbrightman-pretty-csp-0.1.0.tgz --access public
 ```
 
-Confirm that npm lists the intended version and that a fresh install works. Push a tag for the reviewed release commit after the registry confirms the publish.
+Confirm that npm lists the intended version of `@jamesbrightman/pretty-csp` and that a fresh install works. Push a tag for the reviewed release commit after the registry confirms the publish.
 
 ## Subsequent releases
 

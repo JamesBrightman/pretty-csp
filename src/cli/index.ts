@@ -161,7 +161,7 @@ export async function runCli(
         reportUri: option(options, 'report-uri'),
       });
       io.out(
-        `${options['dry-run'] ? 'Would write' : 'Wrote'}:\n${files.join('\n')}\nInstall pretty-csp and Vitest, then configure your server to set policy.headerName and policy.toHeader({ nonce }) on each response.`,
+        `${options['dry-run'] ? 'Would write' : 'Wrote'}:\n${files.join('\n')}\nInstall @jamesbrightman/pretty-csp and Vitest, then configure your server to set policy.headerName and policy.toHeader({ nonce }) on each response.`,
       );
       return 0;
     }

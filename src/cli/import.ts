@@ -58,7 +58,7 @@ export function importDraftFiles(
     const name = `ruleSet${names.length + 1}`;
     files.set(
       path,
-      `import { defineRuleSet } from 'pretty-csp';\n\nexport default defineRuleSet(${JSON.stringify(ruleSet, null, 2)});\n`,
+      `import { defineRuleSet } from '@jamesbrightman/pretty-csp';\n\nexport default defineRuleSet(${JSON.stringify(ruleSet, null, 2)});\n`,
     );
     imports.push(`import ${name} from './${path}';`);
     names.push(name);
@@ -83,7 +83,7 @@ export function importDraftFiles(
   files.set(
     'csp.config.mjs',
     [
-      "import { definePolicy } from 'pretty-csp';",
+      "import { definePolicy } from '@jamesbrightman/pretty-csp';",
       ...imports,
       '',
       '// Review this draft before using it in an application.',

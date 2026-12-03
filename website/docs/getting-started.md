@@ -5,10 +5,10 @@ description: Build a report-only policy, inspect it, and print its response head
 
 ## Install a published version
 
-In a Node.js project, install a version once it is available on the [npm registry](https://www.npmjs.com/package/pretty-csp).
+In a Node.js project, install a version once it is available on the [npm registry](https://www.npmjs.com/package/@jamesbrightman/pretty-csp).
 
 ```sh
-npm install pretty-csp
+npm install @jamesbrightman/pretty-csp
 ```
 
 ## Build from source
@@ -25,7 +25,11 @@ pnpm build
 Save this as `policy.mjs` in the repository root. The base sets a same-origin fallback and explicitly allows same-origin images. A named rule set adds the image CDN and records who owns that permission and why it exists.
 
 ```js
-import { definePolicy, defineRuleSet, sourceExpressions } from 'pretty-csp';
+import {
+  definePolicy,
+  defineRuleSet,
+  sourceExpressions,
+} from '@jamesbrightman/pretty-csp';
 
 export const imageCdn = defineRuleSet({
   name: 'Image CDN',
@@ -51,7 +55,7 @@ export const policy = definePolicy({
 
 ## Read the header and its sources
 
-Run these commands from the repository root using the built CLI. In a project with the npm package installed, replace `node dist/cli.js` with `npx pretty-csp`.
+Run these commands from the repository root using the built CLI. For the npm release, use `npx @jamesbrightman/pretty-csp` in place of `node dist/cli.js`.
 
 ```sh
 node dist/cli.js print --config policy.mjs

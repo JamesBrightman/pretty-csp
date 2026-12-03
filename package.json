@@ -1,5 +1,5 @@
 {
-  "name": "pretty-csp",
+  "name": "@jamesbrightman/pretty-csp",
   "version": "0.1.0",
   "description": "Readable, testable Content Security Policies",
   "license": "MIT",

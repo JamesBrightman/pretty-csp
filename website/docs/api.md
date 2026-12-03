@@ -16,7 +16,7 @@ Examples that use `policy` or `imageCdn` import the values from [Getting started
 | `policy.config`                                     | Read the normalized configuration, including rule-set metadata and disabled rule sets.                                                          |
 
 ```js
-import { defineRuleSet } from 'pretty-csp';
+import { defineRuleSet } from '@jamesbrightman/pretty-csp';
 import { policy } from './policy.mjs';
 
 const inventory = defineRuleSet({
@@ -54,7 +54,7 @@ For example, `policy.toObject()['img-src']` lists the effective image source tok
 `audit(policy, options?)` lists findings with a rule ID, severity, explanation, and suggested fix. `diffPolicies(before, after)` compares directive contributions and delivery mode and returns a conservative risk assessment. Neither result establishes how a browser will enforce the policy.
 
 ```js
-import { audit, diffPolicies } from 'pretty-csp';
+import { audit, diffPolicies } from '@jamesbrightman/pretty-csp';
 import { policy } from './policy.mjs';
 
 const candidate = policy.without('Image CDN');
@@ -107,7 +107,11 @@ Use `parseViolationReports(input)` to normalize individual reports or arrays and
 `importHeader(value)` parses one header into directives with source tokens and warnings. It retains unknown directives, empty lists, and duplicate directives for review. `serializeImportedPolicy(parsed)` writes the tokenized form back with normalized spacing. `importedPolicyToDraft(parsed)` returns a builder configuration for supported syntax and rejects constructs it cannot represent.
 
 ```js
-import { definePolicy, importHeader, importedPolicyToDraft } from 'pretty-csp';
+import {
+  definePolicy,
+  importHeader,
+  importedPolicyToDraft,
+} from '@jamesbrightman/pretty-csp';
 
 const parsed = importHeader(
   "default-src 'self'; img-src https://cdn.example.com",
@@ -121,4 +125,4 @@ To generate editable files grouped by domain, use the [CLI importer](cli.md#impo
 
 ## Test a policy
 
-Import `cspMatchers` and `cspSnapshot` from `pretty-csp/testing`. Register the matchers with Vitest or Jest, or use the snapshot object with your runner's built-in snapshot support. See [Testing policies](testing.md).
+Import `cspMatchers` and `cspSnapshot` from `@jamesbrightman/pretty-csp/testing`. Register the matchers with Vitest or Jest, or use the snapshot object with your runner's built-in snapshot support. See [Testing policies](testing.md).
