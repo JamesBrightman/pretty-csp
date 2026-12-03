@@ -3,11 +3,18 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node server.mjs",
-    "test": "node --test app.test.mjs"
+    "start": "tsx server.ts",
+    "test": "tsx --test app.test.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "express": "^5.1.0",
-    "@jamesbrightman/pretty-csp": "file:../.."
+    "@jamesbrightman/pretty-csp": "file:../..",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^20.19.43",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
   }
 }

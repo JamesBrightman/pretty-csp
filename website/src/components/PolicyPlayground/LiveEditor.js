@@ -6,7 +6,7 @@ export default function LiveEditor({
   onChange,
   label,
   readOnly = false,
-  language = 'javascript',
+  language = 'typescript',
 }) {
   const container = useRef(null);
   const editor = useRef(null);

@@ -26,4 +26,5 @@ jobs:
       - run: pnpm docs:build
       - run: npm pack --dry-run
       - run: pnpm --dir examples/express install --ignore-workspace --frozen-lockfile
+      - run: pnpm --dir examples/express --ignore-workspace typecheck
       - run: pnpm --dir examples/express --ignore-workspace test

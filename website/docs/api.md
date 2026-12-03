@@ -15,9 +15,9 @@ Examples that use `policy` or `imageCdn` import the values from [Getting started
 | `policy.without(name)`                        | Return a policy with that rule set removed.                                                                                                     |
 | `policy.config`                               | Read the normalized configuration, including rule-set metadata and disabled rule sets.                                                          |
 
-```js
+```ts
 import { defineRuleSet } from '@jamesbrightman/pretty-csp';
-import { policy } from './policy.mjs';
+import { policy } from './policy';
 
 const inventory = defineRuleSet({
   name: 'Inventory API',
@@ -34,7 +34,7 @@ Friendly keys include `default` for `default-src`, `scripts` for `script-src`, `
 
 Import source keywords directly from the package:
 
-```js
+```ts
 import { definePolicy, SELF, NONE } from '@jamesbrightman/pretty-csp';
 
 const policy = definePolicy({
@@ -70,11 +70,11 @@ For example, `policy.toObject()['img-src']` lists the effective image source tok
 
 `audit(policy, options?)` lists findings with a rule ID, severity, explanation, and suggested fix. Findings are advisory and do not establish how a browser will enforce the policy.
 
-```js
-import { audit } from '@jamesbrightman/pretty-csp';
-import { policy } from './policy.mjs';
+```ts
+import { audit, type AuditRule } from '@jamesbrightman/pretty-csp';
+import { policy } from './policy';
 
-const requireDocs = {
+const requireDocs: AuditRule = {
   id: 'team-docs-link',
   check(current) {
     return current.config.ruleSets
@@ -99,8 +99,8 @@ Use `rules` to add custom checks alongside built-in ones. A `suppressions` entry
 
 For example, check whether an image from another origin is permitted:
 
-```js
-import { policy } from './policy.mjs';
+```ts
+import { policy } from './policy';
 
 const result = policy.allows(
   'img-src',

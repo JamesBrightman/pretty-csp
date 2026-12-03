@@ -22,7 +22,7 @@ The npm package is named `@jamesbrightman/pretty-csp` and its CLI command is `pr
 | `audit`      | Display advisory findings. Use `--fail-on high` to set the failure threshold.                             |
 | `snapshot`   | Check a committed snapshot. Use `--update` after reviewing a policy change.                               |
 
-JavaScript and TypeScript configuration files execute as code. Only load configurations you trust.
+TypeScript configuration files execute as code. Only load configurations you trust.
 
 ## Create and review a policy
 
@@ -37,7 +37,7 @@ npx pretty-csp snapshot
 
 Edit the generated rule sets for your application. Assign owners, state why each permission exists, and add request assertions with the [testing helpers](testing.md).
 
-Commands look for `csp.config.ts` or `csp.config.mjs` in the current directory. Pass `--config path/to/policy.mjs` to select another file.
+`init` creates `csp.config.ts`, `csp/policy.ts`, named rule-set `.ts` files, `csp/policy.test.ts`, and Vitest matcher declarations in `csp/vitest.d.ts`. Commands load `csp.config.ts` from the current directory by default. Pass `--config path/to/policy.ts` to select another file. The CLI loads TypeScript directly; no separate compilation step is required.
 
 The starter uses a nonce placeholder. When printing its header, supply a nonce with `--nonce`. In a server, generate a fresh nonce for every response and use the same value in the header and intended scripts.
 

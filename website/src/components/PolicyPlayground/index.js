@@ -133,7 +133,7 @@ export default function PolicyPlayground() {
     }
   }
   const extendCode = `import { defineRuleSet } from '@jamesbrightman/pretty-csp';
-import { policy as basePolicy } from './base-policy.mjs';
+import { policy as basePolicy } from './base-policy';
 
 const imageCdn = defineRuleSet({
   name: 'Image CDN',
@@ -154,7 +154,7 @@ export const policy = basePolicy${includeCdn ? '\n  .withRuleSet(imageCdn)' : ''
 console.table(policy.explain());`;
   const testCode = `import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { policy } from './policy.mjs';
+import { policy } from './policy';
 
 test('checks the expected resource permission', () => {
   const result = policy.allows(
@@ -192,7 +192,7 @@ test('checks the expected resource permission', () => {
               <div>
                 <div className={styles.editorToolbar}>
                   <h3>
-                    Policy <span>base-policy.mjs</span>
+                    Policy <span>base-policy.ts</span>
                   </h3>
                   <button
                     type="button"
@@ -264,9 +264,9 @@ test('checks the expected resource permission', () => {
             <div className={styles.workspace}>
               <div className={styles.code}>
                 <h3>
-                  Code <span>policy.mjs</span>
+                  Code <span>policy.ts</span>
                 </h3>
-                <CodeBlock language="javascript">{extendCode}</CodeBlock>
+                <CodeBlock language="typescript">{extendCode}</CodeBlock>
               </div>
               <div className={styles.output}>
                 <h3>
@@ -367,11 +367,11 @@ test('checks the expected resource permission', () => {
             <div className={styles.workspace}>
               <div className={styles.code}>
                 <h3>
-                  Code <span>policy.test.mjs</span>
+                  Code <span>policy.test.ts</span>
                 </h3>
-                <CodeBlock language="javascript">{testCode}</CodeBlock>
+                <CodeBlock language="typescript">{testCode}</CodeBlock>
                 <p className={styles.note}>
-                  Run with <code>node --test policy.test.mjs</code>.
+                  Run with <code>npx tsx --test policy.test.ts</code>.
                 </p>
               </div>
               <div className={styles.output}>

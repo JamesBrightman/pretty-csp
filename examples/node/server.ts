@@ -1,3 +1,4 @@
+import { createServer } from 'node:http';
 import {
   definePolicy,
   generateNonce,
@@ -17,11 +18,11 @@ const policy = definePolicy({
   },
 });
 
-// Place inside an existing Vite SSR server request handler after rendering the
-// app. The template renderer must use the same nonce for every script it emits.
-export function applyCsp(response, renderHtml) {
+createServer((_request, response) => {
   const nonce = generateNonce();
   response.setHeader('Content-Security-Policy', policy.toHeader({ nonce }));
   response.setHeader('Content-Type', 'text/html; charset=utf-8');
-  response.end(renderHtml({ nonce }));
-}
+  response.end(
+    `<!doctype html><html><body><h1>pretty-csp</h1><script nonce="${nonce}">document.body.dataset.ready = 'true';</script></body></html>`,
+  );
+}).listen(3000);

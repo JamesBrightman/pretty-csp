@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { test } from 'node:test';
-import { app } from './app.mjs';
+import { app } from './app';
 
 test('sets a fresh CSP nonce matching each rendered script', async () => {
   const server = app.listen(0, '127.0.0.1');
@@ -14,6 +14,7 @@ test('sets a fresh CSP nonce matching each rendered script', async () => {
       const response = await globalThis.fetch(url);
       assert.equal(response.status, 200);
       const csp = response.headers.get('content-security-policy');
+      assert.ok(csp);
       const html = await response.text();
       const nonce = csp?.match(/'nonce-([^']+)'/)?.[1];
       assert.ok(nonce);
@@ -25,7 +26,7 @@ test('sets a fresh CSP nonce matching each rendered script', async () => {
     const second = await nonceForResponse();
     assert.notEqual(first, second);
   } finally {
-    await new Promise((resolve, reject) =>
+    await new Promise<void>((resolve, reject) =>
       server.close((error) => (error ? reject(error) : resolve())),
     );
   }

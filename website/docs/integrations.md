@@ -11,7 +11,7 @@ The repository includes a runnable Express integration with a server-level nonce
 
 If a policy includes `NONCE`, generate a fresh nonce inside the request handler. Pass it to both `toHeader()` and the HTML renderer.
 
-```js
+```ts
 import { createServer } from 'node:http';
 import {
   definePolicy,
@@ -40,7 +40,7 @@ createServer((_request, response) => {
 }).listen(8080, '127.0.0.1');
 ```
 
-Install the package in your application project, save the example as `server.mjs`, and run `node server.mjs`. Open `http://127.0.0.1:8080/` and inspect the response. The nonce in `script-src` should match the script's nonce and change on every response.
+Install the package in your application project and `tsx` as a development dependency (`npm install --save-dev tsx`). Save the example as `server.ts` and run `npx tsx server.ts`. Open `http://127.0.0.1:8080/` and inspect the response. The nonce in `script-src` should match the script's nonce and change on every response.
 
 If you configure `reporting: { to: 'csp' }`, the policy includes `report-to csp`. Your application also needs a matching `Reporting-Endpoints` response header and a receiver for the reports.
 
@@ -59,7 +59,7 @@ These are currently integration snippets rather than complete runnable Next.js p
 
 ## Vite SSR
 
-[`examples/vite-ssr/csp.mjs`](https://github.com/JamesBrightman/pretty-csp/blob/main/examples/vite-ssr/csp.mjs) shows how an existing SSR server can set the response header and pass a nonce to its HTML template.
+[`examples/vite-ssr/csp.ts`](https://github.com/JamesBrightman/pretty-csp/blob/main/examples/vite-ssr/csp.ts) shows how an existing SSR server can set the response header and pass a nonce to its HTML template.
 
 This is also a snippet today. V2 plans a runnable Vite SSR app and browser checks for header and nonce behavior.
 

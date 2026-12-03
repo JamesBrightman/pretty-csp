@@ -1,6 +1,18 @@
-import { parse } from 'acorn';
+import { parse } from '@babel/parser';
 import type { Expression, Program, Statement, ModuleDeclaration } from 'estree';
 import type { Policy } from '../../../../src/core';
+
+type PolicyExpression =
+  | Expression
+  | {
+      type:
+        | 'TSAsExpression'
+        | 'TSSatisfiesExpression'
+        | 'TSNonNullExpression'
+        | 'TSTypeAssertion'
+        | 'TSInstantiationExpression';
+      expression: PolicyExpression;
+    };
 
 type PolicyApi = Pick<
   typeof import('../../../../src/index'),
@@ -24,10 +36,9 @@ export function evaluatePolicy(source: string, api: PolicyApi): Policy {
   if (source.length > 32000)
     throw new Error('Keep the policy example under 32,000 characters.');
   const program = parse(source, {
-    ecmaVersion: 2022,
     sourceType: 'module',
-    locations: true,
-  }) as unknown as Program;
+    plugins: ['typescript', 'estree'],
+  }).program as unknown as Program;
   const helpers = {
     definePolicy: api.definePolicy,
     defineRuleSet: api.defineRuleSet,
@@ -48,8 +59,14 @@ export function evaluatePolicy(source: string, api: PolicyApi): Policy {
   );
   let defaultPolicy: unknown;
 
-  function read(node: Expression): unknown {
+  function read(node: PolicyExpression): unknown {
     switch (node.type) {
+      case 'TSAsExpression':
+      case 'TSSatisfiesExpression':
+      case 'TSNonNullExpression':
+      case 'TSTypeAssertion':
+      case 'TSInstantiationExpression':
+        return read(node.expression);
       case 'Literal':
         if ('regex' in node || typeof node.value === 'bigint') break;
         return node.value;
@@ -134,12 +151,19 @@ export function evaluatePolicy(source: string, api: PolicyApi): Policy {
   }
 
   function statement(node: Statement | ModuleDeclaration): void {
+    if (
+      ['TSTypeAliasDeclaration', 'TSInterfaceDeclaration'].includes(node.type)
+    )
+      return;
     if (node.type === 'ImportDeclaration') {
+      if ('importKind' in node && node.importKind === 'type') return;
       if (node.source.value !== '@jamesbrightman/pretty-csp')
         throw new Error(
           'This editor supports imports from @jamesbrightman/pretty-csp. Keep the policy in this file.',
         );
       for (const specifier of node.specifiers) {
+        if ('importKind' in specifier && specifier.importKind === 'type')
+          continue;
         if (specifier.type !== 'ImportSpecifier')
           throw new Error('Use named imports for pretty-csp helpers.');
         const name =

@@ -1,5 +1,4 @@
 import { readFile, writeFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
 import { resolve, extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createJiti } from 'jiti';
@@ -42,7 +41,6 @@ function argsFor(args: string[]): {
     'rule-set',
     'fail-on',
     'file',
-    'language',
     'api-origins',
     'report-uri',
   ]);
@@ -116,13 +114,11 @@ export async function runCli(
     if (command === 'init') {
       if (!options.yes)
         throw new Error(
-          'Use init --yes and optional --language, --api-origins and --report-uri flags.',
+          'Use init --yes and optional --api-origins and --report-uri flags.',
         );
       const files = await initProject(cwd, {
         dryRun: Boolean(options['dry-run']),
         force: Boolean(options.force),
-        language: option(options, 'language') as
-          'javascript' | 'typescript' | undefined,
         apiOrigins: option(options, 'api-origins')
           ?.split(',')
           .map((origin) => origin.trim()),
@@ -133,10 +129,7 @@ export async function runCli(
       );
       return 0;
     }
-    const defaultConfig = existsSync(resolve(cwd, 'csp.config.ts'))
-      ? 'csp.config.ts'
-      : 'csp.config.mjs';
-    const path = resolve(cwd, option(options, 'config') ?? defaultConfig);
+    const path = resolve(cwd, option(options, 'config') ?? 'csp.config.ts');
     const module = await loadConfig(path);
     const candidate = module.default ?? module.policy;
     const policy: unknown =

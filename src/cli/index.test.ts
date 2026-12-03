@@ -106,10 +106,10 @@ describe('CLI commands', () => {
       'Would write',
     );
     await expect(
-      readFile(join(dir, 'csp.config.mjs'), 'utf8'),
+      readFile(join(dir, 'csp.config.ts'), 'utf8'),
     ).rejects.toThrow();
     expect((await run(['init', '--yes'], dir)).code).toBe(0);
-    expect(await readFile(join(dir, 'csp/policy.mjs'), 'utf8')).not.toContain(
+    expect(await readFile(join(dir, 'csp/policy.ts'), 'utf8')).not.toContain(
       'mode:',
     );
     expect((await run(['init', '--yes'], dir)).errors[0]).toContain(
@@ -124,8 +124,6 @@ describe('CLI commands', () => {
           [
             'init',
             '--yes',
-            '--language',
-            'typescript',
             '--api-origins',
             'https://api.example.com',
             '--report-uri',
@@ -174,6 +172,9 @@ describe('CLI commands', () => {
     });
   });
   it('rejects unimplemented commands and invalid options', async () => {
+    expect(
+      (await run(['init', '--yes', '--language', 'javascript'])).errors[0],
+    ).toContain('Unknown option --language');
     expect(
       (await run(['init', '--yes', '--mode', 'report-only'])).errors[0],
     ).toContain('Unknown option --mode');

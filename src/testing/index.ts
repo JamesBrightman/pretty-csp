@@ -75,6 +75,18 @@ export const cspMatchers = {
   },
 };
 
+/** Assertion signatures for a test runner's TypeScript module augmentation. */
+export type CspAssertions<Received = unknown> = {
+  [Name in keyof typeof cspMatchers]: (
+    ...args: (typeof cspMatchers)[Name] extends (
+      policy: Policy,
+      ...args: infer Arguments
+    ) => unknown
+      ? Arguments
+      : never
+  ) => Received extends Promise<unknown> ? Promise<void> : void;
+};
+
 /** Stable, provenance-aware input for a test runner's built-in snapshot matcher. */
 export function cspSnapshot(policy: Policy): {
   schemaVersion: 2;

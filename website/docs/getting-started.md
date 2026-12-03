@@ -13,9 +13,9 @@ npm install @jamesbrightman/pretty-csp
 
 ## Write a policy
 
-Save this as `policy.mjs` in your application project's root. The base sets a same-origin fallback and explicitly allows same-origin images. A named rule set adds the image CDN and records who owns that permission and why it exists.
+Save this as `policy.ts` in your application project's root. The base sets a same-origin fallback and explicitly allows same-origin images. A named rule set adds the image CDN and records who owns that permission and why it exists.
 
-```js
+```ts
 import {
   definePolicy,
   defineRuleSet,
@@ -49,8 +49,8 @@ export const policy = definePolicy({
 Run the installed CLI from the same directory.
 
 ```sh
-npx pretty-csp print --config policy.mjs
-npx pretty-csp explain --config policy.mjs --rule-set "Image CDN"
+npx pretty-csp print --config policy.ts
+npx pretty-csp explain --config policy.ts --rule-set "Image CDN"
 ```
 
 `print` outputs the header value below. `explain` identifies `Image CDN` as the contributor of `https://cdn.example.com` to `img-src`.

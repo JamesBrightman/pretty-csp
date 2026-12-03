@@ -3,6 +3,21 @@ import * as api from '../src/index';
 import { evaluatePolicy } from '../website/src/components/PolicyPlayground/evaluatePolicy';
 
 describe('live policy examples', () => {
+  it('supports TypeScript annotations, type imports, assertions, and satisfies', () => {
+    const policy = evaluatePolicy(
+      `
+      import { definePolicy, SELF, type PolicyConfig } from '@jamesbrightman/pretty-csp';
+      import type { Policy } from '@jamesbrightman/pretty-csp';
+      type ImageSources = string[];
+      interface ImageRules { images: ImageSources; }
+      const origin = SELF as string;
+      const rules: ImageRules = { images: [origin] };
+      export const policy: Policy = definePolicy({ base: rules } satisfies PolicyConfig);
+    `,
+      api,
+    );
+    expect(policy.toHeader()).toBe("img-src 'self'");
+  });
   it('renders edited declarations with imports and source helpers', () => {
     const policy = evaluatePolicy(
       `

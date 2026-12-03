@@ -3,12 +3,12 @@ title: Testing policies
 description: Assert expected requests, review policy changes, and check audit findings.
 ---
 
-Start with two decisions that matter to your application. Its product CDN should be allowed to serve images, and an unrelated origin should be blocked. Save this example as `policy.test.mjs` next to `policy.mjs` from [Getting started](getting-started.md#write-a-policy).
+Start with two decisions that matter to your application. Its product CDN should be allowed to serve images, and an unrelated origin should be blocked. Save this example as `policy.test.ts` next to `policy.ts` from [Getting started](getting-started.md#write-a-policy).
 
-```js
+```ts
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { policy } from './policy.mjs';
+import { policy } from './policy';
 
 const request = { origin: 'https://shop.example.com', redirectCount: 0 };
 
@@ -30,7 +30,8 @@ test('permits product images and blocks an unrelated origin', () => {
 ```
 
 ```sh
-node --test policy.test.mjs
+npm install --save-dev tsx
+npx tsx --test policy.test.ts
 ```
 
 ### Supply the context a request needs
@@ -41,12 +42,24 @@ Check `result.status` explicitly. An `indeterminate` decision means the package 
 
 ## Use Vitest or Jest
 
-In an existing JavaScript test file, register `cspMatchers` with your runner's `expect.extend`. The example below uses Vitest. For Jest, use `expect` and `test` from `@jest/globals`.
+In an existing TypeScript test file, register `cspMatchers` with your runner's `expect.extend`. The example below uses Vitest. For Jest, use `expect` and `test` from `@jest/globals`.
 
-```js
+For Vitest, add the following once as `csp/vitest.d.ts` and include it in your project's `tsconfig.json`. The CLI starter creates this file for you. This follows [Vitest's custom matcher type setup](https://vitest.dev/guide/extending-matchers.html).
+
+```ts
+import 'vitest';
+import type { CspAssertions } from '@jamesbrightman/pretty-csp/testing';
+
+declare module 'vitest' {
+  interface Assertion<T> extends CspAssertions<T> {}
+  interface AsymmetricMatchersContaining extends CspAssertions {}
+}
+```
+
+```ts
 import { expect, test } from 'vitest';
 import { cspMatchers, cspSnapshot } from '@jamesbrightman/pretty-csp/testing';
-import { policy } from './policy.mjs';
+import { policy } from './policy';
 
 expect.extend(cspMatchers);
 

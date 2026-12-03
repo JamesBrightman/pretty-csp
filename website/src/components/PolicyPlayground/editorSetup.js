@@ -31,7 +31,7 @@ export function createEditor({
     extensions: [
       basicSetup,
       oneDark,
-      language === 'javascript' ? javascript() : csp,
+      language === 'typescript' ? javascript({ typescript: true }) : csp,
       EditorState.readOnly.of(readOnly),
       EditorView.editable.of(!readOnly),
       EditorView.lineWrapping,
