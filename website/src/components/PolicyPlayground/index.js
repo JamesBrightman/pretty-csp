@@ -107,8 +107,11 @@ export default function PolicyPlayground() {
   let policy = basePolicy;
   let compositionError;
   try {
-    if (policy && includeCdn) policy = policy.withRuleSet(imageCdn);
-    if (policy && includeApi) policy = policy.withRuleSet(appApi);
+    if (policy)
+      policy = policy.withRuleSet([
+        ...(includeCdn ? [imageCdn] : []),
+        ...(includeApi ? [appApi] : []),
+      ]);
   } catch (error) {
     policy = undefined;
     compositionError = errorText(error);
@@ -149,7 +152,7 @@ const appApi = defineRuleSet({
   rules: { connect: ['https://api.example.com'] },
 });
 
-export const policy = basePolicy${includeCdn ? '\n  .withRuleSet(imageCdn)' : ''}${includeApi ? '\n  .withRuleSet(appApi)' : ''};
+export const policy = basePolicy.withRuleSet([${[includeCdn ? 'imageCdn' : null, includeApi ? 'appApi' : null].filter(Boolean).join(', ')}]);
 
 console.table(policy.explain());`;
   const testCode = `import assert from 'node:assert/strict';

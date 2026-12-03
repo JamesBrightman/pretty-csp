@@ -11,7 +11,7 @@ A policy combines a site-wide **base** and named **rule sets**. The base is wher
 
 ## Extendable through composition
 
-Reuse rule sets across policies. Add one with `policy.withRuleSet(ruleSet)` or remove one by name with `policy.without(name)`. Both methods return a new policy. A rule set with `enabled: false` stays in configuration and contributes no sources to the merged policy.
+Reuse rule sets across policies. Add one with `policy.withRuleSet(ruleSet)`, add several with `policy.withRuleSet([imageCdn, appApi])`, or remove one by name with `policy.without(name)`. Use array spreading to combine reusable collections: `policy.withRuleSet([...sharedRuleSets, appApi])`. These methods return a new policy. A rule set with `enabled: false` stays in configuration and contributes no sources to the merged policy.
 
 Rule sets add sources to a directive. If two rule sets contribute the same source, removing one leaves the source contributed by the other. A defined `img-src` also takes precedence over the browser's `default-src` fallback for images. Include `'self'` in the explicit image list if same-origin images still need to load. See the [CSP specification on default sources](https://www.w3.org/TR/CSP3/#directive-default-src).
 

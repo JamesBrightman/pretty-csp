@@ -37,7 +37,7 @@ describe('live policy examples', () => {
       const rules = { connect: [...sources] };
       const api = defineRuleSet({ name: 'API', purpose: 'Product data', rules: { ...rules } });
       export default definePolicy({ base: { default: [SELF] } })
-        .withRuleSet(api).without('Missing');
+        .withRuleSet([api]).without('Missing');
     `,
       api,
     );

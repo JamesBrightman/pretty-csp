@@ -11,7 +11,7 @@ Examples that use `policy` or `imageCdn` import the values from [Getting started
 | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `defineRuleSet(input)`                        | Validate a named group of permissions. Provide `name`, `purpose`, and `rules`. Add `owner`, `docs`, `tags`, `reviewBy`, or `enabled` as needed. |
 | `definePolicy({ base, ruleSets, reporting })` | Validate configuration and create an immutable `Policy` for the `Content-Security-Policy` response header.                                      |
-| `policy.withRuleSet(ruleSet)`                 | Return a policy with the additional rule set. Names must be unique.                                                                             |
+| `policy.withRuleSet(ruleSetOrArray)`          | Return a policy with one or several additional rule sets. Names must be unique across the policy and the entire array.                          |
 | `policy.without(name)`                        | Return a policy with that rule set removed.                                                                                                     |
 | `policy.config`                               | Read the normalized configuration, including rule-set metadata and disabled rule sets.                                                          |
 
@@ -26,9 +26,18 @@ const inventory = defineRuleSet({
   rules: { connect: ['https://inventory.example.com'] },
 });
 
-const withInventory = policy.withRuleSet(inventory);
-const withoutCdn = withInventory.without('Image CDN');
+const orders = defineRuleSet({
+  name: 'Orders API',
+  purpose: 'Submit orders',
+  owner: 'shop',
+  rules: { connect: ['https://orders.example.com'] },
+});
+
+const withServices = policy.withRuleSet([inventory, orders]);
+const withoutCdn = withServices.without('Image CDN');
 ```
+
+Single rule sets still work with `policy.withRuleSet(inventory)`. Arrays can be readonly or use normal spread syntax, such as `policy.withRuleSet([...sharedRuleSets, inventory])`. The entire addition is validated together; an invalid rule set or duplicate name rejects the update and leaves the original policy unchanged.
 
 Friendly keys include `default` for `default-src`, `scripts` for `script-src`, `images` for `img-src`, and `connect` for `connect-src`. The `baseDirectives` and `resourceDirectives` exports list these mappings. To use a supported directive that has no friendly key, pass its CSP name in `base.directives` or `rules.directives`. For example, `rules: { directives: { 'style-src-elem': ['https://assets.example.com'] } }`.
 

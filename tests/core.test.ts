@@ -158,6 +158,57 @@ describe('policy', () => {
     expect(next.explain().some((row) => row.ruleSet === 'Third')).toBe(true);
     expect(Object.isFrozen(initial.config)).toBe(true);
   });
+  it('adds multiple rule sets without mutating the policy or retaining the input array', () => {
+    const initial = definePolicy({ base: { default: [SELF] } });
+    const additions = [first, second];
+    const combined = initial.withRuleSet(additions);
+    additions.pop();
+    expect(combined.toHeader()).toBe(
+      initial.withRuleSet(first).withRuleSet(second).toHeader(),
+    );
+    expect(combined.config.ruleSets.map((ruleSet) => ruleSet.name)).toEqual([
+      'First',
+      'Second',
+    ]);
+    expect(
+      combined
+        .explain()
+        .filter((row) => row.source === 'https://cdn.example/assets'),
+    ).toHaveLength(2);
+    expect(initial.config.ruleSets).toHaveLength(0);
+    expect(initial.withRuleSet([]).toHeader()).toBe(initial.toHeader());
+  });
+  it('rejects invalid batches atomically and keeps disabled rule sets inactive', () => {
+    const initial = definePolicy({ ruleSets: [first] });
+    expect(() => initial.withRuleSet([second, first])).toThrow(
+      /Duplicate rule set name/,
+    );
+    expect(() => initial.withRuleSet([second, second])).toThrow(
+      /Duplicate rule set name/,
+    );
+    expect(() =>
+      initial.withRuleSet([
+        second,
+        {
+          name: 'Invalid',
+          purpose: 'test',
+          rules: { scripts: ['bad; injected'] },
+        },
+      ]),
+    ).toThrow(/Invalid/);
+    expect(initial.config.ruleSets.map((ruleSet) => ruleSet.name)).toEqual([
+      'First',
+    ]);
+    const scripts: string[] = ["'unsafe-inline'"];
+    expect(() =>
+      initial.withRuleSet([
+        { name: 'Unsafe', purpose: 'test', rules: { scripts } },
+      ]),
+    ).toThrow(/Unsafe/);
+    const combined = initial.withRuleSet([{ ...second, enabled: false }]);
+    expect(combined.config.ruleSets).toHaveLength(2);
+    expect(combined.toHeader()).toBe(initial.toHeader());
+  });
   it('requires a valid nonce and preserves response header directives', () => {
     const p = definePolicy({
       base: {

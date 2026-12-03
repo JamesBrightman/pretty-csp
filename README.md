@@ -5,7 +5,7 @@
 Build Content Security Policies in TypeScript. Group permissions by feature, generate the response header, and review which sources each rule set adds.
 
 - **Readable.** Give each rule set a name, purpose, and owner. Use `policy.explain()` to trace a source to every rule set that contributed it.
-- **Extendable.** Add or remove reusable rule sets as features change. Write custom audit rules for your team's conventions.
+- **Extendable.** Add reusable rule sets one at a time or together with `policy.withRuleSet([imageCdn, appApi])`. Remove them as features change, and write custom audit rules for your team's conventions.
 - **Testable.** Assert which requests should pass, check advisory audit findings, and review policy snapshots in CI.
 
 ## Example

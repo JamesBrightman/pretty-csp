@@ -211,12 +211,20 @@ export class Policy {
       })
       .join(options.pretty ? ';\n' : '; ');
   }
+  /** Add one or several rule sets in a single validated, immutable update. */
+  withRuleSet<const T extends readonly RuleSetInput[]>(
+    ruleSets: T & (T extends RequireRiskReasons<T> ? unknown : never),
+  ): Policy;
   withRuleSet<const T extends RuleSetInput>(
     ruleSet: T & RequireRiskReasons<T>,
-  ): Policy {
+  ): Policy;
+  withRuleSet(ruleSets: RuleSetInput | readonly RuleSetInput[]): Policy {
+    const additions: readonly RuleSetInput[] = Array.isArray(ruleSets)
+      ? ruleSets
+      : [ruleSets as RuleSetInput];
     return new Policy({
       ...this.config,
-      ruleSets: [...this.config.ruleSets, ruleSet],
+      ruleSets: [...this.config.ruleSets, ...additions],
     });
   }
   without(name: string): Policy {
