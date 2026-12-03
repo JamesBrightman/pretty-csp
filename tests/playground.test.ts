@@ -6,8 +6,8 @@ describe('live policy examples', () => {
   it('renders edited declarations with imports and source helpers', () => {
     const policy = evaluatePolicy(
       `
-      import { definePolicy as create, sourceExpressions as sources } from '@jamesbrightman/pretty-csp';
-      export const policy = create({ base: { images: [sources.self, 'https://images.example.com'] } });
+      import { definePolicy as create, SELF as SAME_ORIGIN } from '@jamesbrightman/pretty-csp';
+      export const policy = create({ base: { images: [SAME_ORIGIN, 'https://images.example.com'] } });
     `,
       api,
     );
@@ -17,11 +17,11 @@ describe('live policy examples', () => {
   it('composes reusable rule sets and preserves contribution names', () => {
     const policy = evaluatePolicy(
       `
-      import { definePolicy, defineRuleSet, sourceExpressions } from '@jamesbrightman/pretty-csp';
+      import { definePolicy, defineRuleSet, SELF } from '@jamesbrightman/pretty-csp';
       const sources = ['https://api.example.com'];
       const rules = { connect: [...sources] };
       const api = defineRuleSet({ name: 'API', purpose: 'Product data', rules: { ...rules } });
-      export default definePolicy({ base: { default: [sourceExpressions.self] } })
+      export default definePolicy({ base: { default: [SELF] } })
         .withRuleSet(api).without('Missing');
     `,
       api,

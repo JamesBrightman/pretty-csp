@@ -1,9 +1,9 @@
 import { matchPolicy } from './matching';
 import type { AllowsResult, MatchOptions } from './matching';
 import { z } from 'zod';
+import { NONCE } from './keywords';
 import {
   baseDirectives,
-  NONCE_PLACEHOLDER,
   policyConfigSchema,
   resourceDirectives,
   ruleSetSchema,
@@ -195,7 +195,7 @@ export class Policy {
   toHeader(options: HeaderOptions = {}): string {
     const directives = this.toObject();
     const hasNonce = Object.values(directives).some((sources) =>
-      sources.includes(NONCE_PLACEHOLDER),
+      sources.includes(NONCE),
     );
     if (
       hasNonce &&
@@ -205,7 +205,7 @@ export class Policy {
     return Object.entries(directives)
       .map(([directive, values]) => {
         const rendered = values.map((value) =>
-          value === NONCE_PLACEHOLDER ? `'nonce-${options.nonce}'` : value,
+          value === NONCE ? `'nonce-${options.nonce}'` : value,
         );
         return directive + (rendered.length ? ` ${rendered.join(' ')}` : '');
       })

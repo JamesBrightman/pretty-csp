@@ -7,7 +7,12 @@ type PolicyApi = Pick<
   | 'Policy'
   | 'definePolicy'
   | 'defineRuleSet'
-  | 'sourceExpressions'
+  | 'SELF'
+  | 'NONE'
+  | 'NONCE'
+  | 'STRICT_DYNAMIC'
+  | 'REPORT_SAMPLE'
+  | 'WASM_UNSAFE_EVAL'
   | 'unsafeInline'
   | 'unsafeEval'
   | 'unsafeHashes'
@@ -26,7 +31,12 @@ export function evaluatePolicy(source: string, api: PolicyApi): Policy {
   const helpers = {
     definePolicy: api.definePolicy,
     defineRuleSet: api.defineRuleSet,
-    sourceExpressions: api.sourceExpressions,
+    SELF: api.SELF,
+    NONE: api.NONE,
+    NONCE: api.NONCE,
+    STRICT_DYNAMIC: api.STRICT_DYNAMIC,
+    REPORT_SAMPLE: api.REPORT_SAMPLE,
+    WASM_UNSAFE_EVAL: api.WASM_UNSAFE_EVAL,
     unsafeInline: api.unsafeInline,
     unsafeEval: api.unsafeEval,
     unsafeHashes: api.unsafeHashes,
@@ -89,19 +99,6 @@ export function evaluatePolicy(source: string, api: PolicyApi): Policy {
         }
         return object;
       }
-      case 'MemberExpression':
-        if (
-          !node.computed &&
-          node.property.type === 'Identifier' &&
-          read(node.object as Expression) === api.sourceExpressions
-        ) {
-          const key = node.property.name;
-          if (Object.hasOwn(api.sourceExpressions, key))
-            return api.sourceExpressions[
-              key as keyof typeof api.sourceExpressions
-            ];
-        }
-        break;
       case 'CallExpression': {
         const args = node.arguments.map((argument) => {
           if (argument.type === 'SpreadElement')

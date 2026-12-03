@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { definePolicy, defineRuleSet } from '../src/core';
-import { generateNonce, sourceExpressions, cspHash } from '../src/keywords';
+import {
+  generateNonce,
+  SELF,
+  NONE,
+  NONCE,
+  STRICT_DYNAMIC,
+  cspHash,
+} from '../src/keywords';
 import {
   policyConfigSchema,
   ruleSetSchema,
@@ -24,17 +31,17 @@ describe('schemas', () => {
     expect(Object.isFrozen(rule.rules.connect)).toBe(true);
   });
   it.each([
-    { name: '', purpose: 'p', rules: { scripts: [sourceExpressions.self] } },
-    { name: 'x', purpose: '', rules: { scripts: [sourceExpressions.self] } },
+    { name: '', purpose: 'p', rules: { scripts: [SELF] } },
+    { name: 'x', purpose: '', rules: { scripts: [SELF] } },
     { name: 'x', purpose: 'p', rules: {} },
     { name: 'x', purpose: 'p', rules: { scripts: [] } },
     { name: 'x', purpose: 'p', rules: { scripts: ['https//bad.example'] } },
-    { name: 'x', purpose: 'p', rules: { baseUri: [sourceExpressions.self] } },
+    { name: 'x', purpose: 'p', rules: { baseUri: [SELF] } },
     {
       name: 'x',
       purpose: 'p',
       reviewBy: '2027-02-31',
-      rules: { scripts: [sourceExpressions.self] },
+      rules: { scripts: [SELF] },
     },
   ])('rejects malformed rule set %#', (input) => {
     expect(ruleSetSchema.safeParse(input).success).toBe(false);
@@ -65,7 +72,7 @@ describe('schemas', () => {
     ).toBe(false);
     expect(
       policyConfigSchema.safeParse({
-        base: { directives: { 'script-src-elem': [sourceExpressions.self] } },
+        base: { directives: { 'script-src-elem': [SELF] } },
       }).success,
     ).toBe(true);
   });
@@ -80,7 +87,7 @@ describe('schemas', () => {
     const r = {
       name: 'Same',
       purpose: 'p',
-      rules: { connect: [sourceExpressions.self] },
+      rules: { connect: [SELF] },
     };
     expect(policyConfigSchema.safeParse({ ruleSets: [r, r] }).success).toBe(
       false,
@@ -90,7 +97,7 @@ describe('schemas', () => {
         ruleSets: [
           {
             ...r,
-            rules: { directives: { 'base-uri': [sourceExpressions.self] } },
+            rules: { directives: { 'base-uri': [SELF] } },
           },
         ],
       }),
@@ -113,9 +120,9 @@ describe('policy', () => {
       scripts: [{ source: 'https://cdn.example/assets', reason: 'Shared' }],
     },
   };
-  it('deduplicates rendered sourceExpressions but retains all provenance and path semantics', () => {
+  it('deduplicates rendered sources but retains all provenance and path semantics', () => {
     const policy = definePolicy({
-      base: { default: [sourceExpressions.self] },
+      base: { default: [SELF] },
       ruleSets: [second, first],
     });
     expect(policy.toObject()['script-src']).toEqual([
@@ -132,7 +139,7 @@ describe('policy', () => {
     expect(policy.toHeader({ pretty: true })).toContain(';\n');
     expect(
       definePolicy({
-        base: { default: [sourceExpressions.self] },
+        base: { default: [SELF] },
         ruleSets: [first, second],
       }).toHeader(),
     ).toBe(policy.toHeader());
@@ -154,8 +161,8 @@ describe('policy', () => {
   it('requires a valid nonce and preserves response header directives', () => {
     const p = definePolicy({
       base: {
-        scripts: [sourceExpressions.self, sourceExpressions.nonce],
-        frameAncestors: [sourceExpressions.none],
+        scripts: [SELF, NONCE],
+        frameAncestors: [NONE],
         upgradeInsecureRequests: true,
       },
       reporting: { uri: 'https://report.example/csp', to: 'csp' },
@@ -180,9 +187,9 @@ describe('policy', () => {
       definePolicy({ reporting: { to: 'endpoint;injected' } }),
     ).toThrow();
     for (const source of [
-      sourceExpressions.self,
-      sourceExpressions.nonce,
-      sourceExpressions.strictDynamic,
+      SELF,
+      NONCE,
+      STRICT_DYNAMIC,
       'data:',
       'https://*.example.com:443/path/',
       cspHash('sha256', 'YWJj'),

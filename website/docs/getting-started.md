@@ -19,7 +19,8 @@ Save this as `policy.mjs` in your application project's root. The base sets a sa
 import {
   definePolicy,
   defineRuleSet,
-  sourceExpressions,
+  SELF,
+  NONE,
 } from '@jamesbrightman/pretty-csp';
 
 export const imageCdn = defineRuleSet({
@@ -33,11 +34,11 @@ export const imageCdn = defineRuleSet({
 
 export const policy = definePolicy({
   base: {
-    default: [sourceExpressions.self],
-    images: [sourceExpressions.self],
-    objects: [sourceExpressions.none],
-    baseUri: [sourceExpressions.self],
-    frameAncestors: [sourceExpressions.none],
+    default: [SELF],
+    images: [SELF],
+    objects: [NONE],
+    baseUri: [SELF],
+    frameAncestors: [NONE],
   },
   ruleSets: [imageCdn],
 });

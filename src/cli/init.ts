@@ -1,7 +1,7 @@
 import { lstat, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { definePolicy } from '../core';
-import { sourceExpressions } from '../keywords';
+import { SELF, NONE, NONCE, STRICT_DYNAMIC } from '../keywords';
 import { cspSnapshot } from '../testing';
 
 export interface InitOptions {
@@ -61,15 +61,11 @@ export async function initProject(
   const policy = definePolicy({
     ...(options.reportUri ? { reporting: { uri: options.reportUri } } : {}),
     base: {
-      default: [sourceExpressions.self],
-      scripts: [
-        sourceExpressions.self,
-        sourceExpressions.nonce,
-        sourceExpressions.strictDynamic,
-      ],
-      objects: [sourceExpressions.none],
-      baseUri: [sourceExpressions.self],
-      frameAncestors: [sourceExpressions.none],
+      default: [SELF],
+      scripts: [SELF, NONCE, STRICT_DYNAMIC],
+      objects: [NONE],
+      baseUri: [SELF],
+      frameAncestors: [NONE],
       upgradeInsecureRequests: true,
     },
     ruleSets: [
@@ -78,7 +74,7 @@ export async function initProject(
         purpose: 'Images used by the application',
         owner: 'TODO: assign owner',
         reviewBy,
-        rules: { images: [sourceExpressions.self, 'data:', 'blob:'] },
+        rules: { images: [SELF, 'data:', 'blob:'] },
       },
       ...(apiOrigins.length
         ? [
@@ -106,8 +102,8 @@ export async function initProject(
     : '';
   const files: Record<string, string> = {
     [`csp.config.${extension}`]: `export { policy as default } from './csp/policy${importExtension}';\n`,
-    [`csp/policy.${extension}`]: `import { definePolicy, sourceExpressions } from '@jamesbrightman/pretty-csp';\nimport { appAssets } from './rule-sets/app-assets${importExtension}';\n${apiImport}\nexport const policy = definePolicy({\n${reporting}  base: { default: [sourceExpressions.self], scripts: [sourceExpressions.self, sourceExpressions.nonce, sourceExpressions.strictDynamic], objects: [sourceExpressions.none], baseUri: [sourceExpressions.self], frameAncestors: [sourceExpressions.none], upgradeInsecureRequests: true },\n  ruleSets: [appAssets${apiOrigins.length ? ', appApi' : ''}],\n});\n`,
-    [`csp/rule-sets/app-assets.${extension}`]: `import { defineRuleSet, sourceExpressions } from '@jamesbrightman/pretty-csp';\n\nexport const appAssets = defineRuleSet({ name: 'App assets', purpose: 'Images used by the application', owner: 'TODO: assign owner', reviewBy: '${reviewBy}', rules: { images: [sourceExpressions.self, 'data:', 'blob:'] } });\n`,
+    [`csp/policy.${extension}`]: `import { definePolicy, SELF, NONE, NONCE, STRICT_DYNAMIC } from '@jamesbrightman/pretty-csp';\nimport { appAssets } from './rule-sets/app-assets${importExtension}';\n${apiImport}\nexport const policy = definePolicy({\n${reporting}  base: { default: [SELF], scripts: [SELF, NONCE, STRICT_DYNAMIC], objects: [NONE], baseUri: [SELF], frameAncestors: [NONE], upgradeInsecureRequests: true },\n  ruleSets: [appAssets${apiOrigins.length ? ', appApi' : ''}],\n});\n`,
+    [`csp/rule-sets/app-assets.${extension}`]: `import { defineRuleSet, SELF } from '@jamesbrightman/pretty-csp';\n\nexport const appAssets = defineRuleSet({ name: 'App assets', purpose: 'Images used by the application', owner: 'TODO: assign owner', reviewBy: '${reviewBy}', rules: { images: [SELF, 'data:', 'blob:'] } });\n`,
     [`csp/policy.test.${extension}`]: `import { readFile } from 'node:fs/promises';\nimport { expect, test } from 'vitest';\nimport { cspMatchers, cspSnapshot } from '@jamesbrightman/pretty-csp/testing';\nimport { policy } from './policy${importExtension}';\n\nexpect.extend(cspMatchers);\ntest('blocks untrusted connections and has no high-risk findings', () => {\n${apiTest}  expect(policy).toBlock('connect', 'https://untrusted.example/', { origin: 'https://site.example', redirectCount: 0 });\n  expect(policy).toPassAudit({ maxSeverity: 'low' });\n});\ntest('matches the reviewed CSP snapshot', async () => {\n  const snapshot = JSON.parse(await readFile(new URL('../csp.snapshot.json', import.meta.url), 'utf8'));\n  expect(policy).toMatchCspSnapshot(snapshot);\n});\n`,
     'csp.snapshot.json': `${JSON.stringify(cspSnapshot(policy), null, 2)}\n`,
   };

@@ -1,11 +1,17 @@
-import { definePolicy, sourceExpressions } from '@jamesbrightman/pretty-csp';
+import {
+  definePolicy,
+  SELF,
+  NONE,
+  NONCE,
+  STRICT_DYNAMIC,
+} from '@jamesbrightman/pretty-csp';
 
 export const policy = definePolicy({
   base: {
-    default: [sourceExpressions.self],
-    scripts: [sourceExpressions.nonce, sourceExpressions.strictDynamic],
-    objects: [sourceExpressions.none],
-    baseUri: [sourceExpressions.self],
-    frameAncestors: [sourceExpressions.none],
+    default: [SELF],
+    scripts: [NONCE, STRICT_DYNAMIC],
+    objects: [NONE],
+    baseUri: [SELF],
+    frameAncestors: [NONE],
   },
 });

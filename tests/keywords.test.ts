@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   definePolicy,
   generateNonce,
-  sourceExpressions,
+  SELF,
+  NONE,
+  NONCE,
+  STRICT_DYNAMIC,
+  REPORT_SAMPLE,
+  WASM_UNSAFE_EVAL,
   unsafeInline,
   unsafeEval,
   unsafeHashes,
@@ -10,6 +15,18 @@ import {
 } from '../src/index';
 
 describe('keyword helpers', () => {
+  it('renders named keyword exports with unchanged CSP values', () => {
+    const policy = definePolicy({
+      base: {
+        images: [SELF],
+        objects: [NONE],
+        scripts: [NONCE, STRICT_DYNAMIC, REPORT_SAMPLE, WASM_UNSAFE_EVAL],
+      },
+    });
+    expect(policy.toHeader({ nonce: 'YWJjZA==' })).toBe(
+      "img-src 'self'; object-src 'none'; script-src 'nonce-YWJjZA==' 'report-sample' 'strict-dynamic' 'wasm-unsafe-eval'",
+    );
+  });
   it('preserves explanations for all risky keyword helpers', () => {
     const policy = definePolicy({
       base: {
@@ -39,7 +56,7 @@ describe('keyword helpers', () => {
     expect(second).not.toEqual(first);
     expect(
       definePolicy({
-        base: { scripts: [hash, sourceExpressions.nonce] },
+        base: { scripts: [hash, NONCE] },
       }).toHeader({
         nonce: first,
       }),

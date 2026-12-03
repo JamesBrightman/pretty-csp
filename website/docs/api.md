@@ -32,7 +32,26 @@ const withoutCdn = withInventory.without('Image CDN');
 
 Friendly keys include `default` for `default-src`, `scripts` for `script-src`, `images` for `img-src`, and `connect` for `connect-src`. The `baseDirectives` and `resourceDirectives` exports list these mappings. To use a supported directive that has no friendly key, pass its CSP name in `base.directives` or `rules.directives`. For example, `rules: { directives: { 'style-src-elem': ['https://assets.example.com'] } }`.
 
-`sourceExpressions` provides constants such as `self`, `none`, `nonce`, and `strictDynamic`. Use `unsafeInline({ reason })`, `unsafeEval({ reason })`, or `unsafeHashes({ reason })` to document a legacy exception. `cspHash(algorithm, digest)` formats a hash expression from an existing base64 digest. Compute the digest separately from the exact bytes of the intended script or style.
+Import source keywords directly from the package:
+
+```js
+import { definePolicy, SELF, NONE } from '@jamesbrightman/pretty-csp';
+
+const policy = definePolicy({
+  base: { default: [SELF], objects: [NONE] },
+});
+```
+
+| Export             | CSP value                                                         |
+| ------------------ | ----------------------------------------------------------------- |
+| `SELF`             | `'self'`                                                          |
+| `NONE`             | `'none'`                                                          |
+| `NONCE`            | A placeholder replaced when rendering with `toHeader({ nonce })`. |
+| `STRICT_DYNAMIC`   | `'strict-dynamic'`                                                |
+| `REPORT_SAMPLE`    | `'report-sample'`                                                 |
+| `WASM_UNSAFE_EVAL` | `'wasm-unsafe-eval'`                                              |
+
+Use `unsafeInline({ reason })`, `unsafeEval({ reason })`, or `unsafeHashes({ reason })` to document a legacy exception. These functions require an explanation. `cspHash(algorithm, digest)` formats a hash expression from an existing base64 digest. Compute the digest separately from the exact bytes of the intended script or style.
 
 For dynamic input, use `policyConfigSchema.safeParse(input)` or `ruleSetSchema.safeParse(input)` to collect validation issues. Use `PolicyConfig` and `RuleSetInput` for input types, `NormalizedPolicyConfig` and `RuleSet` for validated shapes, and `sourceEntrySchema`, `rulesSchema`, or `baseSchema` to validate individual pieces.
 

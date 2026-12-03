@@ -23,16 +23,17 @@ const appApi = defineRuleSet({
 });
 const initialPolicySource = `import {
   definePolicy,
-  sourceExpressions,
+  SELF,
+  NONE,
 } from '@jamesbrightman/pretty-csp';
 
 export const policy = definePolicy({
   base: {
-    default: [sourceExpressions.self],
-    images: [sourceExpressions.self],
-    objects: [sourceExpressions.none],
-    baseUri: [sourceExpressions.self],
-    frameAncestors: [sourceExpressions.none],
+    default: [SELF],
+    images: [SELF],
+    objects: [NONE],
+    baseUri: [SELF],
+    frameAncestors: [NONE],
   },
 });`;
 const requestContext = { origin: 'https://shop.example.com', redirectCount: 0 };

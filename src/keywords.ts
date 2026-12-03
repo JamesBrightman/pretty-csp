@@ -1,14 +1,15 @@
-import { NONCE_PLACEHOLDER } from './schemas';
-
-/** Well-known CSP source expressions. Dangerous keywords require an explanation. */
-export const sourceExpressions = {
-  self: "'self'",
-  none: "'none'",
-  nonce: NONCE_PLACEHOLDER,
-  strictDynamic: "'strict-dynamic'",
-  reportSample: "'report-sample'",
-  wasmUnsafeEval: "'wasm-unsafe-eval'",
-} as const;
+/** Allow resources from the protected document's origin. */
+export const SELF = "'self'";
+/** Block all resources for a directive. */
+export const NONE = "'none'";
+/** Replaced with the per-response nonce passed to toHeader({ nonce }). */
+export const NONCE = "'nonce-{nonce}'";
+/** Propagate trust from nonce- or hash-authorized scripts. */
+export const STRICT_DYNAMIC = "'strict-dynamic'";
+/** Include code samples in applicable violation reports. */
+export const REPORT_SAMPLE = "'report-sample'";
+/** Permit WebAssembly compilation without general JavaScript evaluation. */
+export const WASM_UNSAFE_EVAL = "'wasm-unsafe-eval'";
 /** Use Web Crypto to create a fresh, unpredictable per-response nonce. */
 export function generateNonce(): string {
   const bytes = new Uint8Array(16);

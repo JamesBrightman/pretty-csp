@@ -14,7 +14,8 @@ Build Content Security Policies in TypeScript or JavaScript. Group permissions b
 import {
   definePolicy,
   defineRuleSet,
-  sourceExpressions,
+  SELF,
+  NONE,
 } from '@jamesbrightman/pretty-csp';
 
 const imageCdn = defineRuleSet({
@@ -26,11 +27,11 @@ const imageCdn = defineRuleSet({
 
 const policy = definePolicy({
   base: {
-    default: [sourceExpressions.self],
-    images: [sourceExpressions.self],
-    objects: [sourceExpressions.none],
-    baseUri: [sourceExpressions.self],
-    frameAncestors: [sourceExpressions.none],
+    default: [SELF],
+    images: [SELF],
+    objects: [NONE],
+    baseUri: [SELF],
+    frameAncestors: [NONE],
   },
   ruleSets: [imageCdn],
 });
@@ -58,6 +59,8 @@ To use a published release, install it with `npm install @jamesbrightman/pretty-
 - [CLI](https://jamesbrightman.github.io/pretty-csp/docs/cli) covers starter policies, header output, explanations, audits, and snapshots.
 
 The next release removes header import, policy comparison, violation-report replay, HTML meta output, and delivery mode to focus on creating, extending, and testing policies. When upgrading from `0.1.0`, omit `mode` and set the `Content-Security-Policy` response header to `policy.toHeader()` instead of reading `policy.headerName`. Review and regenerate snapshots for schema version 2 with `pretty-csp snapshot --update` or your test runner's snapshot update command.
+
+Source keywords now use named uppercase imports such as `SELF`, `NONE`, and `NONCE`. When upgrading from `0.1.0`, replace `sourceExpressions.*` with the corresponding named exports.
 
 Use `pnpm docs:dev` for the local docs site or `pnpm docs:build` for the static output in `website/build`.
 

@@ -1,5 +1,6 @@
 /* eslint-disable no-control-regex -- CSP input must reject ASCII control characters. */
 import { z } from 'zod';
+import { NONCE } from './keywords';
 
 /** Friendly resource names mapped to CSP directives. */
 export const resourceDirectives = {
@@ -29,8 +30,6 @@ const keywords = new Set([
   "'wasm-unsafe-eval'",
   ...risky,
 ]);
-/** Nonce placeholder, replaced only when rendering a header. */
-export const NONCE_PLACEHOLDER = "'nonce-{nonce}'";
 
 function isSource(value: string): boolean {
   if (
@@ -41,7 +40,7 @@ function isSource(value: string): boolean {
     return false;
   if (
     keywords.has(value.toLowerCase()) ||
-    value === NONCE_PLACEHOLDER ||
+    value === NONCE ||
     value === '*' ||
     /^[a-z][a-z0-9+.-]*:\/\/\*(?::(?:\d+|\*))?(?:\/[^\s;,#?]*)?$/i.test(value)
   )

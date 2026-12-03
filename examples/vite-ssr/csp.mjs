@@ -1,16 +1,19 @@
 import {
   definePolicy,
   generateNonce,
-  sourceExpressions,
+  SELF,
+  NONE,
+  NONCE,
+  STRICT_DYNAMIC,
 } from '@jamesbrightman/pretty-csp';
 
 const policy = definePolicy({
   base: {
-    default: [sourceExpressions.self],
-    scripts: [sourceExpressions.nonce, sourceExpressions.strictDynamic],
-    objects: [sourceExpressions.none],
-    baseUri: [sourceExpressions.self],
-    frameAncestors: [sourceExpressions.none],
+    default: [SELF],
+    scripts: [NONCE, STRICT_DYNAMIC],
+    objects: [NONE],
+    baseUri: [SELF],
+    frameAncestors: [NONE],
   },
 });
 

@@ -9,21 +9,23 @@ The repository includes a runnable Express integration with a server-level nonce
 
 ## Node HTTP server
 
-If a policy includes `sourceExpressions.nonce`, generate a fresh nonce inside the request handler. Pass it to both `toHeader()` and the HTML renderer.
+If a policy includes `NONCE`, generate a fresh nonce inside the request handler. Pass it to both `toHeader()` and the HTML renderer.
 
 ```js
 import { createServer } from 'node:http';
 import {
   definePolicy,
   generateNonce,
-  sourceExpressions,
+  SELF,
+  NONE,
+  NONCE,
 } from '@jamesbrightman/pretty-csp';
 
 const policy = definePolicy({
   base: {
-    default: [sourceExpressions.self],
-    scripts: [sourceExpressions.nonce],
-    objects: [sourceExpressions.none],
+    default: [SELF],
+    scripts: [NONCE],
+    objects: [NONE],
   },
 });
 

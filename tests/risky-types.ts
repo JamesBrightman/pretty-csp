@@ -1,5 +1,5 @@
 import { definePolicy, defineRuleSet } from '../src/core';
-import { sourceExpressions, unsafeInline, unsafeEval } from '../src/keywords';
+import { SELF, unsafeInline, unsafeEval } from '../src/keywords';
 
 // This file is checked by tsc; calls are not executed by the test runner.
 function verifyTypes() {
@@ -13,7 +13,7 @@ function verifyTypes() {
     name: "'unsafe-inline'",
     purpose: "'unsafe-inline'",
     tags: ["'unsafe-inline'"],
-    rules: { scripts: [sourceExpressions.self] },
+    rules: { scripts: [SELF] },
   });
   defineRuleSet({
     name: 'unsafe',
