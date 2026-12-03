@@ -37,7 +37,9 @@ npx pretty-csp snapshot
 
 Edit the generated rule sets for your application. Assign owners, state why each permission exists, and add request assertions with the [testing helpers](testing.md).
 
-`init` creates `csp.config.ts`, `csp/policy.ts`, named rule-set `.ts` files, `csp/policy.test.ts`, and Vitest matcher declarations in `csp/vitest.d.ts`. Commands load `csp.config.ts` from the current directory by default. Pass `--config path/to/policy.ts` to select another file. The CLI loads TypeScript directly; no separate compilation step is required.
+`init` is optional. You can [keep the whole policy in one file](getting-started.md#write-a-policy) and select it with `--config`. The [Files and project structure guide](files.md#what-init-creates) explains every generated file, including which ones are only for the CLI, tests, or snapshots.
+
+Commands load `csp.config.ts` from the current directory by default. In the starter, this file simply re-exports `csp/policy.ts`; it is not a second policy. Pass `--config path/to/policy.ts` to select another file. The CLI loads TypeScript directly; no separate compilation step is required.
 
 The starter uses a nonce placeholder. When printing its header, supply a nonce with `--nonce`. In a server, generate a fresh nonce for every response and use the same value in the header and intended scripts.
 

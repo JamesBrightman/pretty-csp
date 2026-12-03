@@ -2,6 +2,7 @@ const sidebars = {
   docsSidebar: [
     'index',
     'getting-started',
+    'files',
     'concepts',
     'api',
     'testing',

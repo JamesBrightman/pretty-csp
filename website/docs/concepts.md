@@ -7,6 +7,8 @@ description: Learn how readable, extendable, and testable policies work.
 
 A policy combines a site-wide **base** and named **rule sets**. The base is where defaults and site-wide directives such as `object-src` and `frame-ancestors` belong. A rule set groups permissions needed for one feature or service. Give it a name and purpose, and record an owner so reviewers know who to ask.
 
+These are code concepts, not required files. Keep the base and every rule set in one `.ts` module, or import rule sets from separate modules. A policy can also use only `base`. See [Files and project structure](files.md) for the minimum setup and the optional `init` layout.
+
 `pretty-csp` merges sources by directive and removes duplicate values from the header. `policy.explain()` keeps a row for each contribution, so two rule sets that allow the same host can both be found. An annotated entry such as `{ source: 'https://cdn.example.com', reason: 'Product images' }` adds a per-source reason to that row. Find rule-set metadata in `policy.config.ruleSets`.
 
 ## Extendable through composition
