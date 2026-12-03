@@ -3,7 +3,7 @@ title: Testing policies
 description: Assert expected requests, review policy changes, and check audit findings.
 ---
 
-Start with two decisions that matter to your application. Its product CDN should be allowed to serve images, and an unrelated origin should be blocked. Save this example as `policy.test.ts` next to `policy.ts` from [Getting started](getting-started.md#write-a-policy).
+Start with two decisions that matter to your application. Its product CDN should be allowed to serve images, and an unrelated origin should be blocked. Save this example as `src/security/policy.test.ts` next to the policy from [Getting started](getting-started.md#write-a-policy).
 
 ```ts
 import assert from 'node:assert/strict';
@@ -31,7 +31,7 @@ test('permits product images and blocks an unrelated origin', () => {
 
 ```sh
 npm install --save-dev tsx
-npx tsx --test policy.test.ts
+npx tsx --test src/security/policy.test.ts
 ```
 
 ### Supply the context a request needs

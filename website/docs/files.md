@@ -9,7 +9,7 @@ You need a policy definition and application code that sends its value as the `C
 
 The base policy and all its rule sets can live in the same `.ts` file. Rule sets do not need their own files, and a policy can use only `base` without any rule sets. See the [complete one-file example](getting-started.md#write-a-policy).
 
-Names such as `policy.ts`, `base-policy.ts`, and `rule-sets/` are organisational choices. The library does not scan these files or require a particular folder structure. Import your policy where your application sets response headers, then use `policy.toHeader()` there. The [integration examples](integrations.md) show that server step.
+Names such as `policy.ts`, `base-policy.ts`, and `rule-sets/` are organisational choices. Keep them anywhere in your application, such as `src/security/` or `src/lib/`; no policy file is required in the project root. The library does not scan these files or require a particular folder structure. Import your policy where your application sets response headers, then use `policy.toHeader()` there. The [integration examples](integrations.md) show that server step.
 
 ## Which filenames matter?
 
@@ -102,7 +102,7 @@ You can export several rule sets from one module too. Group them by what makes y
 
 ## Point the CLI at your policy
 
-With the structure above, select the policy directly:
+With the structure above, select the policy directly. This works without creating or keeping any root config file:
 
 ```sh
 npx pretty-csp explain --config src/security/policy.ts

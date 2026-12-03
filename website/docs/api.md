@@ -3,7 +3,7 @@ title: API reference
 description: Create, extend, inspect, and test a policy with the pretty-csp API.
 ---
 
-Examples that use `policy` or `imageCdn` import the values from [Getting started](getting-started.md#write-a-policy).
+Examples that use `policy` or `imageCdn` import the values from [Getting started](getting-started.md#write-a-policy). The relative imports below assume the example code is beside your policy module; adjust them to your own file locations.
 
 ## Build and compose
 
