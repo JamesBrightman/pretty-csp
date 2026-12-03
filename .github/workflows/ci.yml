@@ -15,7 +15,7 @@ jobs:
           version: 10.17.1
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 20
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
@@ -23,6 +23,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test:coverage
       - run: pnpm build
+      - run: pnpm docs:build
       - run: npm pack --dry-run
       - run: pnpm --dir examples/express install --ignore-workspace --frozen-lockfile
       - run: pnpm --dir examples/express --ignore-workspace test

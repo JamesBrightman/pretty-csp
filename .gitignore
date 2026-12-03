@@ -2,6 +2,10 @@ node_modules/
 .pnpm-store/
 dist/
 coverage/
+.astro/
+docs/.astro/
+website/.docusaurus/
+website/build/
 .env
 .env.*
 !.env.example

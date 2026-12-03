@@ -98,6 +98,67 @@ describe('CLI commands', () => {
     expect(JSON.parse(result.out[0]!).note).toContain('no files were written');
     expect((await run(['import'])).errors[0]).toContain('requires a header');
   });
+  it('previews and writes grouped imports to a new directory', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pretty-csp-import-'));
+    directories.push(dir);
+    const header = [
+      "default-src 'self'",
+      "script-src 'unsafe-eval' https://a.example.co.uk:443/scripts/",
+      'img-src *.example.co.uk https://one.github.io/ https://two.github.io/ data: app.internal https://127.0.0.1',
+    ].join('; ');
+    await writeFile(join(dir, 'header.txt'), header + '\r\n');
+    const args = ['import', '--file', 'header.txt', '--output', 'draft'];
+    const preview = await run([...args, '--dry-run'], dir);
+    expect(preview.code).toBe(0);
+    expect(preview.out[0]).toContain('Would write');
+    await expect(
+      readFile(join(dir, 'draft/csp.config.mjs')),
+    ).rejects.toMatchObject({ code: 'ENOENT' });
+
+    const result = await run(args, dir);
+    expect(result.code).toBe(0);
+    const config = await readFile(join(dir, 'draft/csp.config.mjs'), 'utf8');
+    const domain = await readFile(
+      join(dir, 'draft/rule-sets/domain-example.co.uk.mjs'),
+      'utf8',
+    );
+    const unassigned = await readFile(
+      join(dir, 'draft/rule-sets/unassigned.mjs'),
+      'utf8',
+    );
+    expect(config).toContain('mode: "report-only"');
+    expect(config).toContain('"default-src"');
+    expect(config).toContain("from './rule-sets/domain-one.github.io.mjs'");
+    expect(config).toContain("from './rule-sets/domain-two.github.io.mjs'");
+    expect(domain).toContain('https://a.example.co.uk:443/scripts/');
+    expect(domain).toContain('*.example.co.uk');
+    expect(unassigned).toContain('Imported legacy policy; review required');
+    expect(unassigned).toContain('data:');
+    expect(unassigned).toContain('app.internal');
+    expect(unassigned).toContain('https://127.0.0.1');
+    expect((await run(args, dir)).errors[0]).toContain('already exists');
+    expect(await readFile(join(dir, 'draft/csp.config.mjs'), 'utf8')).toBe(
+      config,
+    );
+  });
+  it('rejects unsupported file drafts before creating the destination', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pretty-csp-import-'));
+    directories.push(dir);
+    expect(
+      (
+        await run(
+          ['import', "script-src 'nonce-captured'", '--output', 'draft'],
+          dir,
+        )
+      ).errors[0],
+    ).toContain('contains a captured nonce');
+    expect(
+      (await run(['import', 'sandbox', '--output', 'draft'], dir)).code,
+    ).toBe(1);
+    await expect(
+      readFile(join(dir, 'draft/csp.config.mjs')),
+    ).rejects.toMatchObject({ code: 'ENOENT' });
+  });
   it('replays reports and fails when a request is blocked or uncertain', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'pretty-csp-reports-'));
     directories.push(dir);

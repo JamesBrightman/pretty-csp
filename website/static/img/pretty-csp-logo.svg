@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430" role="img" aria-labelledby="title desc">
+  <title id="title">pretty-csp</title>
+  <desc id="desc">A retro Americana wordmark in scarlet brush script on a warm cream background, framed by stars.</desc>
+  <rect width="1200" height="430" rx="28" fill="#F4E6C3"/>
+  <rect x="14" y="14" width="1172" height="402" rx="20" fill="none" stroke="#D8B765" stroke-width="3"/>
+  <path d="m105 50 8 18 19 1-15 12 5 19-17-11-16 11 5-19-15-12 19-1zM1090 50l8 18 19 1-15 12 5 19-17-11-16 11 5-19-15-12 19-1z" fill="#941F2B"/>
+  <text x="152" y="108" fill="#78313A" font-family="Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="7">A FRIENDLIER LOOK AT</text>
+  <text x="46" y="293" fill="#8F1724" font-family="Lobster, Pacifico, 'Brush Script MT', cursive" font-size="208" font-style="italic" font-weight="700" letter-spacing="-8">pretty</text>
+  <text x="743" y="276" fill="#78313A" font-family="Georgia, serif" font-size="132" font-weight="700" letter-spacing="-4">CSP</text>
+  <path d="M70 334 C230 375 442 376 644 350 C793 331 941 299 1124 298 C1001 345 857 382 675 393 C423 408 202 389 70 334Z" fill="#8F1724"/>
+  <text x="752" y="352" fill="#F4E6C3" font-family="Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="3">POLICY TOOLKIT</text>
+</svg>

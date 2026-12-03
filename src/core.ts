@@ -180,7 +180,7 @@ export class Policy {
     return Object.fromEntries(
       Object.entries(map)
         .sort(([a], [b]) => a.localeCompare(b, 'en'))
-        .map(([key, values]) => [key, [...values].sort()]),
+        .map(([key, values]) => [key, Array.from(values).sort()]),
     );
   }
   /** Evaluate a URL with explicit uncertainty when browser context is missing. */

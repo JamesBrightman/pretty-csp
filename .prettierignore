@@ -2,4 +2,9 @@ node_modules
 .pnpm-store
 dist
 coverage
+.astro
+docs/.astro
+website/.docusaurus
+website/build
 pnpm-lock.yaml
+*.svg
