@@ -12,7 +12,6 @@
     "dist",
     "README.md",
     "CHANGELOG.md",
-    "CHANGELOG.md",
     "LICENSE",
     "website/static/img/*.svg"
   ],
@@ -58,7 +57,6 @@
   },
   "dependencies": {
     "jiti": "^2.7.0",
-    "tldts": "7.6.4",
     "zod": "^4.0.0"
   },
   "devDependencies": {

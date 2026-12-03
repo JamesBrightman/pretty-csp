@@ -8,7 +8,7 @@ Priorities: testable, readable, extensible. The V1 implementation is present, bu
 
 ## Current status
 
-The V1 implementation is present in commit `375b504`. Version `0.1.0` is the first release prepared for `@jamesbrightman/pretty-csp` on npm. The v0 through v0.5 sections record the original implementation plan. Browser conformance and runnable Next.js and Vite applications remain V2 work. The V3 grouped importer produces reviewable drafts. See the [release guide](RELEASE.md) for the first publish and Trusted Publisher setup.
+Version `0.1.0` is published as `@jamesbrightman/pretty-csp`. The next release removes header import and focuses on creating, extending, and testing policies. The v0 through v0.5 sections record the original implementation plan. Browser conformance and runnable Next.js and Vite applications remain V2 work. See the [release guide](RELEASE.md) for publishing and Trusted Publisher setup.
 
 ## v0: foundation (original setup milestone)
 
@@ -35,11 +35,11 @@ Build composable audit rules with stable IDs, severity, explanation, fix hint an
 
 Acceptance: each audit rule has positive and negative tests; changes identify directives and owners. `init --yes` generates a strict report-only starter, working tests and audit-clean output; dry-run makes no writes and existing files are never overwritten without force. CLI exit codes support CI. Printing pretty output is for logs, not HTTP header values.
 
-## v0.4: migration and replay
+## v0.4: report replay
 
-Import headers without silently losing valid directives or changing semantics, including risky legacy inputs; report ambiguity rather than inventing ownership. Group candidate rule sets by registrable domain only when reliable and leave a human-reviewable result. Parse supported browser and Sentry reports and replay with explicit indeterminate outcomes when reports lack required context.
+Parse supported browser and Sentry reports and replay them against an explicitly defined policy. Return indeterminate outcomes when reports lack required context. The original header migration work was removed after `0.1.0`.
 
-Acceptance: representative large fixtures round-trip semantically, including unknown and empty directives, duplicate directive behavior and path distinctions. Malformed inputs and unsupported report shapes produce actionable errors; replay does not assert certainty from incomplete reports.
+Acceptance: malformed inputs and unsupported report shapes produce actionable errors. Replay preserves uncertainty when request context is incomplete.
 
 ## v0.5: recipes and release readiness
 
@@ -75,23 +75,13 @@ V2 will validate the boundaries between the library's conservative model, real b
 ### Separate pre-release tasks
 
 - Complete and maintain the bypass-host dataset used by audit guidance.
-- Review the generated files from the V3 grouped importer against production policies before using them.
 - Confirm npm name ownership and finish Trusted Publisher account configuration.
 
 These tasks are not V2 browser-conformance deliverables, but must be resolved or explicitly deferred before public release claims are made.
 
-## V3: policy migration
+## Current scope
 
-The first V3 milestone adds an opt-in CLI workflow that turns a supported header into a runnable draft policy and rule set files. Group resource sources by registrable domain using the Public Suffix List, including its private entries. Retain the original source expressions and leave unclassified sources together for manual review. The import keeps base directives in the policy and leaves ownership for the adopter to assign.
-
-Acceptance:
-
-- Import a header argument or a single header value saved in a file. Keep the existing JSON draft as the default output.
-- Preview grouped files with `--dry-run` and write only to a new directory when requested.
-- Load the generated configuration with the CLI and compare its directives and source tokens with the input. Generated policies default to report-only mode.
-- Return a clear error for inputs the policy builder cannot represent or that contain a captured nonce. A site must generate its nonce for each response.
-
-V2 browser and framework verification remains a separate open milestone. This V3 milestone covers grouped import only.
+Creation, extension, and testing are the package's focus. The header importer introduced in the original V3 iteration was removed after 0.1.0. Keep policy configuration explicit and use named rule sets, request assertions, audits, diffs, and snapshots to review changes.
 
 ## Cross-cutting quality gates
 

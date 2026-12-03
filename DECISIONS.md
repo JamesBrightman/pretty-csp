@@ -5,7 +5,7 @@ These are planning decisions, subject to validation against the CSP specificatio
 ## Decisions
 
 1. **Conservative matching.** A URL alone cannot determine all CSP decisions. Use allowed, blocked or indeterminate results and accept relevant context such as origin, nonce, integrity, parser metadata and redirect information. Do not present an incomplete simulation as browser-equivalent.
-2. **Preserve migration semantics.** Parse syntactically valid insecure sources and unknown directives, then audit them; reject malformed input and header injection. Import must report unsupported or ambiguous cases. Do not discard duplicate directives or empty lists without applying their actual semantics.
+2. **Create policies explicitly.** Build policies with `definePolicy()` and reusable rule sets. Header import was removed after `0.1.0` to keep the package focused on creation, extension, and testing.
 3. **Provenance is many-to-many.** Deduplicate rendered sources while retaining every contributing rule set and reason for explanation, diff and audit.
 4. **Normalize cautiously.** Do not blindly remove trailing slashes from paths: `/assets` and `/assets/` can match differently. Stable order must not change CSP semantics, including duplicate-directive handling.
 5. **Require risk explanations.** `unsafe-inline`, `unsafe-eval` and `unsafe-hashes` need non-empty reasons; validate this at runtime even when inputs bypass TypeScript. Since an unrestricted string type can include a risky keyword, type-level guarantees require a constrained representation or helper API; resolve ergonomics with type tests before committing to signatures.

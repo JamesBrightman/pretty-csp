@@ -8,9 +8,7 @@ import type { Severity } from '../audit';
 import type { Policy } from '../core';
 import { cspSnapshot } from '../testing';
 import { initProject } from './init';
-import { importDraftFiles, writeImportDraft } from './import';
 import { diffSnapshot, readGitSnapshot } from './diff';
-import { importHeader, importedPolicyToDraft } from '../importer';
 import { parseViolationReports, replayReports } from '../reports';
 
 export interface CliIo {
@@ -18,9 +16,7 @@ export interface CliIo {
   error(message: string): void;
 }
 const help =
-  'Usage: pretty-csp <init|print|explain|audit|snapshot|diff|import|check-reports> [--config path] [options]';
-const importHelp =
-  'Usage: pretty-csp import <header> | --file <header-file> [--output <new-directory> [--dry-run] [--mode <report-only|enforce>]]';
+  'Usage: pretty-csp <init|print|explain|audit|snapshot|diff|check-reports> [--config path] [options]';
 const severities: Record<Severity, number> = {
   info: 0,
   low: 1,
@@ -50,7 +46,6 @@ function argsFor(args: string[]): {
     'rule-set',
     'fail-on',
     'file',
-    'output',
     'base',
     'language',
     'api-origins',
@@ -60,10 +55,7 @@ function argsFor(args: string[]): {
   for (let i = 0; i < rest.length; i++) {
     const arg = rest[i]!;
     if (!arg.startsWith('--')) {
-      if (
-        !['import', 'check-reports'].includes(command) ||
-        positional !== undefined
-      )
+      if (command !== 'check-reports' || positional !== undefined)
         throw new Error(`Unexpected argument: ${arg}`);
       positional = arg;
       continue;
@@ -128,7 +120,7 @@ export async function runCli(
   try {
     const { command, options, positional } = argsFor(args);
     if (command === 'help' || options.help) {
-      io.out(command === 'import' ? importHelp : help);
+      io.out(help);
       return 0;
     }
     if (
@@ -139,7 +131,6 @@ export async function runCli(
         'audit',
         'snapshot',
         'diff',
-        'import',
         'check-reports',
       ].includes(command)
     )
@@ -162,52 +153,6 @@ export async function runCli(
       });
       io.out(
         `${options['dry-run'] ? 'Would write' : 'Wrote'}:\n${files.join('\n')}\nInstall @jamesbrightman/pretty-csp and Vitest, then configure your server to set policy.headerName and policy.toHeader({ nonce }) on each response.`,
-      );
-      return 0;
-    }
-    if (command === 'import') {
-      const headerFile = option(options, 'file');
-      const output = option(options, 'output');
-      if ((!positional && !headerFile) || (positional && headerFile))
-        throw new Error(
-          'import requires a header string or --file, but not both',
-        );
-      if (!output && (options['dry-run'] || options.mode))
-        throw new Error('--dry-run and --mode require --output for import');
-      if (options.force)
-        throw new Error(
-          'Import requires a new output directory. --force is not supported.',
-        );
-      const header = headerFile
-        ? (await readFile(resolve(cwd, headerFile), 'utf8')).replace(
-            /\r?\n$/,
-            '',
-          )
-        : positional!;
-      const parsed = importHeader(header);
-      const draft = importedPolicyToDraft(parsed);
-      if (output) {
-        const mode = option(options, 'mode') ?? 'report-only';
-        if (mode !== 'enforce' && mode !== 'report-only')
-          throw new Error('--mode must be enforce or report-only');
-        const files = importDraftFiles(draft, mode);
-        const destination = resolve(cwd, output);
-        if (!options['dry-run']) await writeImportDraft(destination, files);
-        io.out(
-          `${options['dry-run'] ? 'Would write to' : 'Wrote to'} ${destination}:\n${Array.from(files.keys()).join('\n')}\nReview the draft and assign owners before use.`,
-        );
-        return 0;
-      }
-      io.out(
-        JSON.stringify(
-          {
-            draft,
-            warnings: parsed.warnings,
-            note: 'Review the draft before saving; no files were written.',
-          },
-          null,
-          2,
-        ),
       );
       return 0;
     }

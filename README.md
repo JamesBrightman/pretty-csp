@@ -53,10 +53,12 @@ Your server sets the header, renders per-response nonces when needed, and config
 To use a published release, install it with `npm install @jamesbrightman/pretty-csp`. To build from source and run a complete example, follow the [Getting started guide](https://jamesbrightman.github.io/pretty-csp/docs/getting-started).
 
 - [Concepts](https://jamesbrightman.github.io/pretty-csp/docs/concepts) explains how rule sets merge and how to review a contribution.
-- [API reference](https://jamesbrightman.github.io/pretty-csp/docs/api) covers policy creation, rendering, audit, diff, report replay, and import.
+- [API reference](https://jamesbrightman.github.io/pretty-csp/docs/api) covers policy creation, extension, rendering, audit, diff, and report replay.
 - [Testing policies](https://jamesbrightman.github.io/pretty-csp/docs/testing) includes Node and Vitest examples.
 - [Integrations](https://jamesbrightman.github.io/pretty-csp/docs/integrations) shows how to set the header and render a nonce.
-- [CLI](https://jamesbrightman.github.io/pretty-csp/docs/cli) covers snapshots and importing an existing header into grouped draft files.
+- [CLI](https://jamesbrightman.github.io/pretty-csp/docs/cli) covers starter policies, audits, diffs, and snapshots.
+
+The next release removes header import to focus on creating, extending, and testing policies. If you used the importer in `0.1.0`, replace it with an explicit `definePolicy()` configuration before upgrading.
 
 Use `pnpm docs:dev` for the local docs site or `pnpm docs:build` for the static output in `website/build`.
 

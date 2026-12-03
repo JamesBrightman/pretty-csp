@@ -1,6 +1,6 @@
 ---
 title: API reference
-description: Build, render, inspect, and migrate a policy with the pretty-csp API.
+description: Create, extend, inspect, and test a policy with the pretty-csp API.
 ---
 
 Examples that use `policy` or `imageCdn` import the values from [Getting started](getting-started.md#write-a-policy).
@@ -101,27 +101,6 @@ console.log(replay.result.status); // blocked
 ```
 
 Use `parseViolationReports(input)` to normalize individual reports or arrays and `replayReports(directives, reports)` to replay normalized reports against a directive map. Reports can omit request context, so keep indeterminate results visible for review.
-
-## Import a header
-
-`importHeader(value)` parses one header into directives with source tokens and warnings. It retains unknown directives, empty lists, and duplicate directives for review. `serializeImportedPolicy(parsed)` writes the tokenized form back with normalized spacing. `importedPolicyToDraft(parsed)` returns a builder configuration for supported syntax and rejects constructs it cannot represent.
-
-```js
-import {
-  definePolicy,
-  importHeader,
-  importedPolicyToDraft,
-} from '@jamesbrightman/pretty-csp';
-
-const parsed = importHeader(
-  "default-src 'self'; img-src https://cdn.example.com",
-);
-const draft = importedPolicyToDraft(parsed);
-const policy = definePolicy({ ...draft, mode: 'report-only' });
-console.log(policy.headerName, policy.toHeader());
-```
-
-To generate editable files grouped by domain, use the [CLI importer](cli.md#import-an-existing-policy).
 
 ## Test a policy
 
