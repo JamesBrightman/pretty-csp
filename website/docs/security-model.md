@@ -7,7 +7,7 @@ description: Boundaries, uncertainty, and application responsibilities.
 
 `pretty-csp` helps express policy data and review its sources. Audit findings are advisory, matching is conservative, and no result proves that a site is secure. Browser parsing and enforcement behavior can depend on context the library does not have.
 
-The current matching implementation has not been established as equivalent to browser enforcement across the supported CSP surface. V2 plans a Chromium-first compatibility matrix and browser fixtures; until those are implemented, treat matching results as library analysis rather than a browser guarantee. See the [V2 plan](https://github.com/JamesBrightman/pretty-csp/blob/main/PLAN.md#v2-browser-grounded-compatibility-and-integrations-planned).
+Use request checks for policy assertions alongside integration tests in the browsers your application supports.
 
 ## Treat uncertainty explicitly
 
@@ -22,4 +22,4 @@ The current matching implementation has not been established as equivalent to br
 - Test the policy in supported browsers before deploying it to production.
 - Review every policy before enabling enforcement.
 
-Pretty-printed policy output is for display, not an HTTP header. See [integration examples](integrations.md) and the [release plan](https://github.com/JamesBrightman/pretty-csp/blob/main/RELEASE.md).
+Pretty-printed policy output is for display, not an HTTP header. Send `policy.toHeader()` as the `Content-Security-Policy` response header; see the [integration examples](integrations.md).

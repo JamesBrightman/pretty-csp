@@ -50,7 +50,7 @@ Your server sets the header, renders per-response nonces when needed, and config
 
 ## Documentation
 
-To use a published release, install it with `npm install @jamesbrightman/pretty-csp`. To build from source and run a complete example, follow the [Getting started guide](https://jamesbrightman.github.io/pretty-csp/docs/getting-started).
+Install the package with `npm install @jamesbrightman/pretty-csp`, then follow the [Getting started guide](https://jamesbrightman.github.io/pretty-csp/docs/getting-started) to create your first policy.
 
 - [Concepts](https://jamesbrightman.github.io/pretty-csp/docs/concepts) explains how rule sets merge and how to review a contribution.
 - [Files and project structure](https://jamesbrightman.github.io/pretty-csp/docs/files) explains the one-file setup, optional rule-set modules, and every file created by `init`.
@@ -58,10 +58,6 @@ To use a published release, install it with `npm install @jamesbrightman/pretty-
 - [Testing policies](https://jamesbrightman.github.io/pretty-csp/docs/testing) includes Node and Vitest examples.
 - [Integrations](https://jamesbrightman.github.io/pretty-csp/docs/integrations) shows how to set the header and render a nonce.
 - [CLI](https://jamesbrightman.github.io/pretty-csp/docs/cli) covers starter policies, header output, explanations, audits, and snapshots.
-
-The next release removes header import, policy comparison, violation-report replay, HTML meta output, and delivery mode to focus on creating, extending, and testing policies. When upgrading from `0.1.0`, omit `mode` and set the `Content-Security-Policy` response header to `policy.toHeader()` instead of reading `policy.headerName`. Review and regenerate snapshots for schema version 2 with `pretty-csp snapshot --update` or your test runner's snapshot update command.
-
-Source keywords now use named uppercase imports such as `SELF`, `NONE`, and `NONCE`. When upgrading from `0.1.0`, replace `sourceExpressions.*` with the corresponding named exports.
 
 Use `pnpm docs:dev` for the local docs site or `pnpm docs:build` for the static output in `website/build`.
 
@@ -79,4 +75,4 @@ pnpm test:coverage
 pnpm build
 ```
 
-The API is experimental. See the [release guide](https://github.com/JamesBrightman/pretty-csp/blob/main/RELEASE.md) and [delivery plan](https://github.com/JamesBrightman/pretty-csp/blob/main/PLAN.md) for publishing and browser compatibility work.
+The [maintainer release guide](https://github.com/JamesBrightman/pretty-csp/blob/main/RELEASE.md) covers package verification and publishing.

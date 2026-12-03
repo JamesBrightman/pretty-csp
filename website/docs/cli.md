@@ -43,8 +43,4 @@ Commands load `csp.config.ts` from the current directory by default. In the star
 
 The starter uses a nonce placeholder. When printing its header, supply a nonce with `--nonce`. In a server, generate a fresh nonce for every response and use the same value in the header and intended scripts.
 
-## Header import removal
-
-The next release removes the `import` command and the header import APIs from `0.1.0`. Define your policy directly with `definePolicy()` and `defineRuleSet()`, or use `init --yes` as a starting point.
-
-Run `npx pretty-csp --help` for the commands in your installed release.
+Run `npx pretty-csp --help` for command options and usage details.
