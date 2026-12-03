@@ -5,7 +5,14 @@ description: Create, inspect, and test policies from the terminal.
 
 Use the CLI to create a starter policy, print its header, review permissions, and check snapshots.
 
-From a [built checkout](getting-started.md#build-from-source), run it as `node dist/cli.js`. To run a published release, use `npx @jamesbrightman/pretty-csp`. Select your policy file with `--config path`.
+Install the package in your application project, then run its `pretty-csp` command with `npx`.
+
+```sh
+npm install @jamesbrightman/pretty-csp
+npx pretty-csp --help
+```
+
+The npm package is named `@jamesbrightman/pretty-csp` and its CLI command is `pretty-csp`. In npm scripts, use `pretty-csp` directly. A global install also makes `pretty-csp` available directly in your terminal.
 
 | Command                | Purpose                                                                                                   |
 | ---------------------- | --------------------------------------------------------------------------------------------------------- |
@@ -21,16 +28,18 @@ JavaScript and TypeScript configuration files execute as code. Only load configu
 
 ## Create and review a policy
 
-From the repository root, create a starter and inspect it.
+From your application project's root, create a starter and inspect it.
 
 ```sh
-node dist/cli.js init --yes
-node dist/cli.js explain --config csp.config.mjs
-node dist/cli.js audit --config csp.config.mjs --fail-on high
-node dist/cli.js snapshot --config csp.config.mjs
+npx pretty-csp init --yes
+npx pretty-csp explain
+npx pretty-csp audit --fail-on high
+npx pretty-csp snapshot
 ```
 
 Edit the generated rule sets for your application. Assign owners, state why each permission exists, and add request assertions with the [testing helpers](testing.md).
+
+Commands look for `csp.config.ts` or `csp.config.mjs` in the current directory. Pass `--config path/to/policy.mjs` to select another file.
 
 The starter uses a nonce placeholder. When printing its header, supply a nonce with `--nonce`. In a server, generate a fresh nonce for every response and use the same value in the header and intended scripts.
 
@@ -38,4 +47,4 @@ The starter uses a nonce placeholder. When printing its header, supply a nonce w
 
 The next release removes the `import` command and the header import APIs from `0.1.0`. Define your policy directly with `definePolicy()` and `defineRuleSet()`, or use `init --yes` as a starting point.
 
-Run `npx @jamesbrightman/pretty-csp --help` for the commands in your installed release.
+Run `npx pretty-csp --help` for the commands in your installed release.

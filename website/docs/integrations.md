@@ -39,7 +39,7 @@ createServer((_request, response) => {
 }).listen(8080, '127.0.0.1');
 ```
 
-After building the package, save the example as `server.mjs` in the repository root and run `node server.mjs`. Open `http://127.0.0.1:8080/` and inspect the response. The nonce in `script-src` should match the script's nonce and change on every response.
+Install the package in your application project, save the example as `server.mjs`, and run `node server.mjs`. Open `http://127.0.0.1:8080/` and inspect the response. The nonce in `script-src` should match the script's nonce and change on every response.
 
 If you configure `reporting: { to: 'csp' }`, the policy includes `report-to csp`. Your application also needs a matching `Reporting-Endpoints` response header and a receiver for the reports.
 
