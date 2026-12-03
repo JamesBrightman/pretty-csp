@@ -59,22 +59,53 @@
   padding-left: 2rem;
   border-left: 1px solid var(--site-divider);
 }
-.headerName {
-  overflow-wrap: anywhere;
-  font-size: 0.8125rem;
-  font-family: var(--ifm-font-family-monospace);
-  font-weight: 650;
-  margin-bottom: 0.75rem;
+.editorWorkspace {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem;
 }
-.headerValue {
-  padding: 0;
-  border-radius: 0;
+.editorToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  margin-bottom: 0.5rem;
+}
+.editorToolbar h3 {
+  margin: 0;
+}
+.editorToolbar button {
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-radius: 0.25rem;
   background: transparent;
-  color: var(--ifm-font-color-base);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  font-size: 0.875rem;
-  line-height: 1.9;
+  color: var(--ifm-color-primary);
+  font: 500 0.8125rem var(--ifm-font-family-base);
+  cursor: pointer;
+}
+.editorToolbar button:hover:not(:disabled) {
+  background: var(--site-code);
+}
+.editorToolbar button:disabled {
+  color: var(--site-muted);
+  opacity: 0.6;
+  cursor: default;
+}
+.editorToolbar button:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+}
+.editor {
+  height: 28rem;
+  min-width: 0;
+  background: #282a3a;
+  border-radius: 0.375rem;
+}
+.editor :global(.cm-editor) {
+  border-radius: inherit;
+}
+.editor :global(.cm-scroller) {
+  border-radius: inherit;
 }
 .note {
   font-size: 0.875rem;

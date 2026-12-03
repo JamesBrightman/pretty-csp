@@ -1,15 +1,14 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from '@docusaurus/Link';
 import CodeBlock from '@theme/CodeBlock';
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
-import {
-  definePolicy,
-  defineRuleSet,
-  sourceExpressions,
-} from '../../../../dist/index.js';
+import * as policyApi from '../../../../dist/index.js';
+import { evaluatePolicy } from './evaluatePolicy';
+import LiveEditor from './LiveEditor';
 import styles from './styles.module.css';
 
+const { defineRuleSet } = policyApi;
 const imageCdn = defineRuleSet({
   name: 'Image CDN',
   purpose: 'Serve product images',
@@ -22,16 +21,35 @@ const appApi = defineRuleSet({
   owner: 'web',
   rules: { connect: ['https://api.example.com'] },
 });
-const base = {
-  default: [sourceExpressions.self],
-  images: [sourceExpressions.self],
-  objects: [sourceExpressions.none],
-  baseUri: [sourceExpressions.self],
-  frameAncestors: [sourceExpressions.none],
-};
+const initialPolicySource = `import {
+  definePolicy,
+  sourceExpressions,
+} from '@jamesbrightman/pretty-csp';
+
+export const policy = definePolicy({
+  base: {
+    default: [sourceExpressions.self],
+    images: [sourceExpressions.self],
+    objects: [sourceExpressions.none],
+    baseUri: [sourceExpressions.self],
+    frameAncestors: [sourceExpressions.none],
+  },
+});`;
 const requestContext = { origin: 'https://shop.example.com', redirectCount: 0 };
 
+function errorText(error) {
+  return error.issues
+    ? error.issues
+        .map((issue) => `${issue.path.join('.') || 'Policy'}: ${issue.message}`)
+        .join('\n')
+    : error.message;
+}
+
 function evaluateRequest(policy, directive, url) {
+  if (!policy)
+    return {
+      error: 'Fix the policy in the Create tab before testing requests.',
+    };
   try {
     return { result: policy.allows(directive, url, requestContext) };
   } catch (error) {
@@ -69,16 +87,34 @@ function RuleSetControls({ includeCdn, includeApi, onCdnChange, onApiChange }) {
 }
 
 export default function PolicyPlayground() {
+  const [policySource, setPolicySource] = useState(initialPolicySource);
+  const [copyResult, setCopyResult] = useState(null);
   const [includeCdn, setIncludeCdn] = useState(true);
   const [includeApi, setIncludeApi] = useState(false);
   const [directive, setDirective] = useState('img-src');
   const [url, setUrl] = useState('https://cdn.example.com/product.jpg');
   const [expected, setExpected] = useState('allowed');
-  const basePolicy = definePolicy({ base });
+  const evaluation = useMemo(() => {
+    try {
+      const policy = evaluatePolicy(policySource, policyApi);
+      return { policy, header: policy.toHeader() };
+    } catch (error) {
+      return { error: errorText(error) };
+    }
+  }, [policySource]);
+  const basePolicy = evaluation.policy;
   let policy = basePolicy;
-  if (includeCdn) policy = policy.withRuleSet(imageCdn);
-  if (includeApi) policy = policy.withRuleSet(appApi);
-  const { result, error } = evaluateRequest(policy, directive, url);
+  let compositionError;
+  try {
+    if (policy && includeCdn) policy = policy.withRuleSet(imageCdn);
+    if (policy && includeApi) policy = policy.withRuleSet(appApi);
+  } catch (error) {
+    policy = undefined;
+    compositionError = errorText(error);
+  }
+  const { result, error } = compositionError
+    ? { error: compositionError }
+    : evaluateRequest(policy, directive, url);
   const passed = result?.status === expected;
   const controls = {
     includeCdn,
@@ -87,22 +123,14 @@ export default function PolicyPlayground() {
     onApiChange: setIncludeApi,
   };
 
-  const createCode = `import {
-  definePolicy,
-  sourceExpressions,
-} from '@jamesbrightman/pretty-csp';
-
-export const policy = definePolicy({
-  base: {
-    default: [sourceExpressions.self],
-    images: [sourceExpressions.self],
-    objects: [sourceExpressions.none],
-    baseUri: [sourceExpressions.self],
-    frameAncestors: [sourceExpressions.none],
-  },
-});
-
-console.log(policy.toHeader());`;
+  async function copyHeader() {
+    try {
+      await globalThis.navigator.clipboard.writeText(evaluation.header);
+      setCopyResult({ value: evaluation.header, label: 'Copied' });
+    } catch {
+      setCopyResult({ value: evaluation.header, label: 'Copy failed' });
+    }
+  }
   const extendCode = `import { defineRuleSet } from '@jamesbrightman/pretty-csp';
 import { policy as basePolicy } from './base-policy.mjs';
 
@@ -143,8 +171,8 @@ test('checks the expected resource permission', () => {
         <h1>Playground</h1>
         <p>
           Create a readable policy, extend it with rule sets, and test a
-          request. Change the controls to see the code and results update
-          together.
+          request. Edit the policy or toggle a rule set to see the results
+          update.
         </p>
       </header>
       <Tabs defaultValue="create" lazy>
@@ -156,33 +184,67 @@ test('checks the expected resource permission', () => {
           <section aria-labelledby="create-heading">
             <h2 id="create-heading">Readable from the start</h2>
             <p>
-              Start with a same-origin policy. Friendly names map to CSP
-              directives; your server sends the generated header.
+              Edit the policy on the left. The generated Content-Security-Policy
+              header updates on the right.
             </p>
-            <div className={styles.workspace}>
-              <div className={styles.code}>
-                <h3>
-                  Code <span>base-policy.mjs</span>
-                </h3>
-                <CodeBlock language="javascript">{createCode}</CodeBlock>
-              </div>
-              <div className={styles.output}>
-                <h3>Response header</h3>
-                <div aria-live="polite" aria-atomic="true">
-                  <p className={styles.headerName}>Content-Security-Policy</p>
-                  <pre className={styles.headerValue}>
-                    {basePolicy.toHeader({ pretty: true })}
-                  </pre>
+            <div className={`${styles.workspace} ${styles.editorWorkspace}`}>
+              <div>
+                <div className={styles.editorToolbar}>
+                  <h3>
+                    Policy <span>base-policy.mjs</span>
+                  </h3>
+                  <button
+                    type="button"
+                    disabled={policySource === initialPolicySource}
+                    onClick={() => setPolicySource(initialPolicySource)}
+                  >
+                    Reset
+                  </button>
                 </div>
+                <LiveEditor
+                  value={policySource}
+                  onChange={setPolicySource}
+                  label="Policy code"
+                />
+              </div>
+              <div>
+                <div className={styles.editorToolbar}>
+                  <h3>
+                    CSP header <span>read only</span>
+                  </h3>
+                  <button
+                    type="button"
+                    disabled={!evaluation.header}
+                    onClick={copyHeader}
+                  >
+                    {evaluation.header &&
+                    copyResult?.value === evaluation.header
+                      ? copyResult.label
+                      : 'Copy value'}
+                  </button>
+                </div>
+                <LiveEditor
+                  value={
+                    evaluation.header
+                      ? `Content-Security-Policy:\n  ${evaluation.header.replaceAll('; ', ';\n  ')}`
+                      : ''
+                  }
+                  label="Generated CSP header"
+                  readOnly
+                  language="csp"
+                />
                 <p className={styles.note}>
-                  Set this value as the Content-Security-Policy response header
-                  to enforce the policy in the browser.
+                  Formatted for reading. Copy value gives you the single-line
+                  HTTP header value.
                 </p>
-                <Link to="/docs/integrations">
-                  Set the header in your server →
-                </Link>
               </div>
             </div>
+            {evaluation.error ? (
+              <p className={`${styles.note} ${styles.fail}`} role="status">
+                {evaluation.error}
+              </p>
+            ) : null}
+            <Link to="/docs/integrations">Set the header in your server →</Link>
           </section>
         </TabItem>
         <TabItem
@@ -223,7 +285,7 @@ test('checks the expected resource permission', () => {
                     </thead>
                     <tbody>
                       {policy
-                        .explain()
+                        ?.explain()
                         .map(({ directive, source, ruleSet }) => (
                           <tr
                             key={JSON.stringify([directive, source, ruleSet])}
@@ -240,6 +302,12 @@ test('checks the expected resource permission', () => {
                     </tbody>
                   </table>
                 </div>
+                {!policy ? (
+                  <p className={styles.fail}>
+                    {compositionError ??
+                      'Fix the policy in the Create tab to see its sources.'}
+                  </p>
+                ) : null}
                 <p className={styles.note}>
                   The base policy stays unchanged. Adding a rule set returns a
                   new policy; duplicate sources share one header entry.
@@ -257,8 +325,8 @@ test('checks the expected resource permission', () => {
           <section aria-labelledby="test-heading">
             <h2 id="test-heading">Make permissions testable</h2>
             <p>
-              Check a request against your extended policy. Try disabling the
-              Image CDN: the same image should become blocked.
+              Check a request against your extended policy. Toggle a rule set
+              and compare the decision with your expected result.
             </p>
             <RuleSetControls {...controls} />
             <div className={styles.request}>
