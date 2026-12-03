@@ -46,13 +46,13 @@ Your server sets the header, renders per-response nonces when needed, and config
 
 ## Documentation
 
-`pretty-csp` is currently unpublished. Follow [Getting started](website/docs/getting-started.md) to build the package from source and run a complete example.
+To use a published release, install it with `npm install pretty-csp`. To build from source and run a complete example, follow the [Getting started guide](https://jamesbrightman.github.io/pretty-csp/docs/getting-started).
 
-- [Concepts](website/docs/concepts.md) explains how rule sets merge and how to review a contribution.
-- [API reference](website/docs/api.md) covers policy creation, rendering, audit, diff, report replay, and import.
-- [Testing policies](website/docs/testing.md) includes Node and Vitest examples.
-- [Integrations](website/docs/integrations.md) shows how to set the header and render a nonce.
-- [CLI](website/docs/cli.md) covers snapshots and importing an existing header into grouped draft files.
+- [Concepts](https://jamesbrightman.github.io/pretty-csp/docs/concepts) explains how rule sets merge and how to review a contribution.
+- [API reference](https://jamesbrightman.github.io/pretty-csp/docs/api) covers policy creation, rendering, audit, diff, report replay, and import.
+- [Testing policies](https://jamesbrightman.github.io/pretty-csp/docs/testing) includes Node and Vitest examples.
+- [Integrations](https://jamesbrightman.github.io/pretty-csp/docs/integrations) shows how to set the header and render a nonce.
+- [CLI](https://jamesbrightman.github.io/pretty-csp/docs/cli) covers snapshots and importing an existing header into grouped draft files.
 
 Use `pnpm docs:dev` for the local docs site or `pnpm docs:build` for the static output in `website/build`.
 
@@ -70,4 +70,4 @@ pnpm test:coverage
 pnpm build
 ```
 
-The implementation is an experimental pre-release. Remaining release work includes broader browser conformance, a complete maintained bypass-host dataset, review of grouped imports with production policies, runnable browser-verified Next.js and Vite projects, npm name ownership verification, and npm Trusted Publisher setup. See [RELEASE.md](RELEASE.md) for the manual provenance publishing workflow and the account steps it requires.
+The API is experimental. See the [release guide](https://github.com/JamesBrightman/pretty-csp/blob/main/RELEASE.md) and [delivery plan](https://github.com/JamesBrightman/pretty-csp/blob/main/PLAN.md) for publishing and browser compatibility work.

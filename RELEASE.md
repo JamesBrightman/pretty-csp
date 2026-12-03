@@ -1,16 +1,28 @@
 # Release setup
 
-The repository has a manual npm publishing workflow at `.github/workflows/publish.yml`. It builds and runs the full quality checks, then publishes with npm provenance. It is not triggered by pull requests or ordinary pushes.
+## First release
 
-Before using it:
+Prepare the version with Changesets and review the changelog. Run formatting, lint, type checks, coverage, and the package build. Pack the package and install the tarball in a separate project to check both JavaScript entry points, the TypeScript declarations, and the CLI.
 
-1. Confirm `pretty-csp` is available to your npm account and configure npm Trusted Publishing for this repository, workflow, and the `npm-production` GitHub environment.
-2. Protect the `npm-production` GitHub environment with required reviewers and restrict deployment branches to `main` or release tags.
-3. Prepare a reviewed Changesets release and commit the intended package version. The manual workflow requires an explicit publish confirmation and refuses version `0.0.0`.
-4. Run **Publish to npm** manually and enter `publish` for the confirmation input.
+Once the tarball is reviewed, sign in to npm with the intended maintainer account and publish that file. npm requires two-factor authentication for the first interactive publish. See [npm's first publish instructions](https://docs.npmjs.com/creating-and-publishing-unscoped-public-packages/).
 
-The workflow uses GitHub OIDC and `npm publish --provenance`; it does not use a long-lived npm token. The first publish and npm account configuration still require a maintainer to complete those steps.
+```sh
+npm login
+npm publish ./pretty-csp-0.1.0.tgz --access public
+```
+
+Confirm that npm lists the intended version and that a fresh install works. Push a tag for the reviewed release commit after the registry confirms the publish.
+
+## Subsequent releases
+
+The manual workflow at `.github/workflows/publish.yml` runs checks and publishes with provenance. Configure [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) after the package exists:
+
+1. In the npm package's Trusted Publisher settings, select GitHub Actions. Set the GitHub owner to `JamesBrightman`, the repository to `pretty-csp`, the workflow filename to `publish.yml`, and the environment to `npm-production`. Enable direct publishing for this workflow.
+2. In GitHub, restrict `npm-production` deployments to `main` and set any required reviewers.
+3. Prepare and merge a reviewed Changesets release. Run **Publish to npm** from `main` and enter `publish` for confirmation.
+
+The workflow uses GitHub OIDC with no long-lived npm token. The npm configuration is a separate account step.
 
 ## Product readiness boundary
 
-This workflow verifies and publishes the package; a successful run does not establish browser equivalence or framework compatibility. V2 browser and integration verification is planned in [PLAN.md](PLAN.md). Until its compatibility matrix is implemented and exercised, describe matching as conservative and limited, and describe the Next.js and Vite files as integration examples rather than browser-verified applications. Keep release claims scoped to the evidence in the current build and CI results.
+A successful npm release does not establish browser equivalence or framework compatibility. [V2 browser verification](PLAN.md#v2-browser-grounded-compatibility-and-integrations-planned) remains open. Describe request matching as conservative and the Next.js and Vite files as integration examples.

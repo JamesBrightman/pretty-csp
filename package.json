@@ -1,6 +1,6 @@
 {
   "name": "pretty-csp",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Readable, testable Content Security Policies",
   "license": "MIT",
   "type": "module",
@@ -11,6 +11,8 @@
   "files": [
     "dist",
     "README.md",
+    "CHANGELOG.md",
+    "CHANGELOG.md",
     "LICENSE",
     "website/static/img/*.svg"
   ],
@@ -84,7 +86,7 @@
     "type": "git",
     "url": "https://github.com/JamesBrightman/pretty-csp.git"
   },
-  "homepage": "https://github.com/JamesBrightman/pretty-csp#readme",
+  "homepage": "https://jamesbrightman.github.io/pretty-csp/",
   "bugs": {
     "url": "https://github.com/JamesBrightman/pretty-csp/issues"
   }

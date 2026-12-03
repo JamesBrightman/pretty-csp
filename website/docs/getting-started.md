@@ -3,9 +3,17 @@ title: Getting started
 description: Build a report-only policy, inspect it, and print its response header.
 ---
 
+## Install a published version
+
+In a Node.js project, install a version once it is available on the [npm registry](https://www.npmjs.com/package/pretty-csp).
+
+```sh
+npm install pretty-csp
+```
+
 ## Build from source
 
-`pretty-csp` is [currently unpublished](https://github.com/JamesBrightman/pretty-csp/blob/main/RELEASE.md). From the repository root, use Node.js 20 or newer and pnpm 10.17.1.
+To try the current checkout, use Node.js 20 or newer and pnpm 10.17.1 from the repository root.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -43,7 +51,7 @@ export const policy = definePolicy({
 
 ## Read the header and its sources
 
-Run these commands from the repository root using the built CLI.
+Run these commands from the repository root using the built CLI. In a project with the npm package installed, replace `node dist/cli.js` with `npx pretty-csp`.
 
 ```sh
 node dist/cli.js print --config policy.mjs

@@ -8,7 +8,7 @@ Priorities: testable, readable, extensible. The V1 implementation is present, bu
 
 ## Current status
 
-The V1 implementation is present in commit `375b504`. The package remains unpublished at version `0.0.0`, which the manual publish workflow rejects. The v0 through v0.5 sections record the original implementation plan. Browser conformance and runnable Next.js and Vite applications remain V2 work. The V3 grouped importer produces reviewable drafts. npm name ownership and Trusted Publisher setup remain maintainer tasks.
+The V1 implementation is present in commit `375b504`. Version `0.1.0` is the proposed first public npm release. The v0 through v0.5 sections record the original implementation plan. Browser conformance and runnable Next.js and Vite applications remain V2 work. The V3 grouped importer produces reviewable drafts. See the [release guide](RELEASE.md) for the first publish and Trusted Publisher setup.
 
 ## v0: foundation (original setup milestone)
 
