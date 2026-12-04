@@ -85,8 +85,30 @@
   padding-block: clamp(3rem, 8vw, 6rem) 4rem;
 }
 
+.home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+}
+
 .home-intro {
   max-width: 46rem;
+}
+
+.home-visual {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 1.5rem;
+}
+
+.home-mark {
+  display: block;
+  width: min(100%, 20rem);
+  height: auto;
+  transform: rotate(-7deg);
+  filter: drop-shadow(0.625rem 0.75rem 0 var(--site-divider));
 }
 
 .home-wordmark {
@@ -220,6 +242,16 @@
 .pagination-nav__link:hover .pagination-nav__label {
   text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+
+@media (max-width: 880px) {
+  .home-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-visual {
+    display: none;
+  }
 }
 
 @media (max-width: 600px) {
