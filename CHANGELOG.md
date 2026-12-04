@@ -1,5 +1,13 @@
 # pretty-csp
 
+## 0.2.1
+
+### Patch Changes
+
+- Match the npm banner to the documentation site with a Lobster wordmark, scarlet lettering, and yellow beige background. Outline the wordmark so it renders consistently without installed fonts.
+
+  Shorten the package description and README introduction, surface the install command, and move contributor checks into the contributing guide.
+
 ## 0.2.0
 
 Create readable policies in TypeScript, extend them with reusable rule sets, and test the requests they allow. This release simplifies the API around those workflows and includes breaking changes from 0.1.0.
