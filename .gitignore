@@ -11,3 +11,4 @@ website/build/
 !.env.example
 *.tsbuildinfo
 *.tgz
+.husky/_/

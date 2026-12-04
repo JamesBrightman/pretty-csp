@@ -65,6 +65,8 @@ Use `pnpm docs:dev` for the local docs site or `pnpm docs:build` for the static 
 
 The package and repository toolchain support Node.js 20 or newer. Use pnpm 10.17.1.
 
+All new commits and PR titles use Conventional Commits. See [CONTRIBUTING.md](CONTRIBUTING.md) for the format and local hook setup.
+
 ```sh
 pnpm install --frozen-lockfile
 pnpm format:check
