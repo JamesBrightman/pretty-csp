@@ -105,7 +105,7 @@ export async function runCli(
 ): Promise<number> {
   try {
     const { command, options } = argsFor(args);
-    if (command === 'help' || options.help) {
+    if (command === 'help' || command === '--help' || options.help) {
       io.out(help);
       return 0;
     }

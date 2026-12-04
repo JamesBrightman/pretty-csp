@@ -73,8 +73,12 @@ describe('CLI commands', () => {
     expect((await run(['snapshot'], dir)).errors[0]).toContain('differs');
   });
   it('prints help and rejects missing config values', async () => {
-    expect((await run(['--help'])).code).toBe(1);
-    expect((await run(['help'])).out[0]).toContain('Usage');
+    for (const args of [[], ['help'], ['--help'], ['print', '--help']]) {
+      const result = await run(args);
+      expect(result.code).toBe(0);
+      expect(result.out[0]).toContain('Usage: pretty-csp');
+      expect(result.errors).toEqual([]);
+    }
     expect((await run(['print', '--config'])).errors[0]).toContain(
       'requires a value',
     );
