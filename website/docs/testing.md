@@ -3,6 +3,8 @@ title: Testing policies
 description: Assert expected requests, review policy changes, and check audit findings.
 ---
 
+Policy tests import the same TypeScript definition as your server. Keep those tests beside the policy, commit them together, and run them with application tests in CI.
+
 Start with two decisions that matter to your application. Its product CDN should be allowed to serve images, and an unrelated origin should be blocked. Save this example as `src/security/policy.test.ts` next to the policy from [Getting started](getting-started.md#write-a-policy).
 
 ```ts

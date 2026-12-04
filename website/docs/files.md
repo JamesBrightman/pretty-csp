@@ -3,6 +3,8 @@ title: Files and project structure
 description: What you need to use pretty-csp, what init creates, and when to split files.
 ---
 
+Keep the policy in your application's source tree and version control. Your server, tests, and CLI can all import or load that same definition.
+
 ## One file is enough
 
 You need a policy definition and application code that sends its value as the `Content-Security-Policy` response header. You can define the policy inside an existing server module or keep it in a file you import. Running `init` is optional.
