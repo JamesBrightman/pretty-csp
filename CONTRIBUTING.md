@@ -22,4 +22,4 @@ Mark a breaking change with `!` after the type or scope, or a `BREAKING CHANGE:`
 
 Husky runs commitlint before creating a commit. To check an existing commit manually, run `pnpm exec commitlint --last --verbose`.
 
-The **Conventional commits** CI check validates every commit introduced since this policy began. It also validates PR titles so squash commits use the same format. Use squash or rebase merges to preserve compliant messages. Existing history is excluded and should not be rewritten for this policy.
+The **Conventional commits** CI check validates every commit introduced since this policy began. It also validates PR titles so squash commits use the same format. The check is required on `main`: push a feature branch, wait for it to pass, then merge using squash or rebase. Merge commits are blocked so GitHub cannot generate a message outside the convention. Existing history is excluded and should not be rewritten for this policy.
