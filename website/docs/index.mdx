@@ -5,6 +5,7 @@ hide_table_of_contents: true
 ---
 
 import Link from '@docusaurus/Link';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 
 `pretty-csp` brings **CSP as code** to TypeScript applications. Define permissions alongside the features that need them, compose reusable rule sets, and test which requests your policy allows. Keep the policy and its tests in version control so permission changes go through the same review as application changes.
 
@@ -21,3 +22,6 @@ A Content Security Policy (CSP) tells the browser which resources a page may loa
 <Link to="/playground">Open the playground</Link> to edit a policy module,
 compose named rule sets, and test requests. The header preview shows the output
 generated from your code.
+
+<a href={useBaseUrl('/llms.txt')}>llms.txt</a> provides a quick start and API
+links for AI coding tools.
