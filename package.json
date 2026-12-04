@@ -87,11 +87,11 @@
     "vitest": "^3.0.0"
   },
   "bin": {
-    "pretty-csp": "./dist/cli.js"
+    "pretty-csp": "dist/cli.js"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/JamesBrightman/pretty-csp.git"
+    "url": "git+https://github.com/JamesBrightman/pretty-csp.git"
   },
   "homepage": "https://jamesbrightman.github.io/pretty-csp/",
   "bugs": {
