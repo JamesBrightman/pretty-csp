@@ -217,6 +217,25 @@
   box-shadow: none;
 }
 
+.theme-doc-markdown :not(pre) > code {
+  display: inline-block;
+  background-color: #fff;
+  color: #2d2724;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.theme-doc-sidebar-menu .menu__link {
+  line-height: 1.5;
+  padding-block: 0.45rem;
+}
+
+.theme-doc-sidebar-menu {
+  padding-block-end: 0.5rem;
+}
+
 .theme-doc-markdown table {
   display: block;
   max-width: 100%;

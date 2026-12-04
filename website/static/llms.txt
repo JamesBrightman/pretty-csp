@@ -1,0 +1,34 @@
+# pretty-csp
+
+> Define Content Security Policies in TypeScript, compose reusable rule sets, test expected permissions, and generate the HTTP response header.
+
+Install `@jamesbrightman/pretty-csp` with npm. Use Node.js 20 or later. Keep your policy in any TypeScript module and import that same definition in server code and tests.
+
+```ts
+import { definePolicy, defineRuleSet, NONE, SELF } from '@jamesbrightman/pretty-csp';
+
+const catalogImages = defineRuleSet({
+  name: 'Catalog images',
+  purpose: 'Serve product photos',
+  rules: { images: ['https://cdn.example.com'] },
+});
+
+export const policy = definePolicy({
+  base: { default: [SELF], images: [SELF], objects: [NONE] },
+}).withRuleSet(catalogImages);
+```
+
+Set the `Content-Security-Policy` response header to `policy.toHeader()`. When using `NONCE`, generate a fresh nonce for each response with `generateNonce()`, pass it to `policy.toHeader({ nonce })`, and attach it to the intended scripts.
+
+Use `policy.allows(directive, url, options).status` in tests. It returns `allowed`, `blocked`, or `indeterminate`. Supply the page origin and redirect context when relevant. Verify enforcement in your target browsers. Use `policy.explain()` to trace each source to its rule set.
+
+The CLI is optional. Run `npx pretty-csp init --yes` to create a starter, or run `npx pretty-csp print --config src/security/policy.ts` with your own policy module. Supply `--nonce` to `print` when the policy uses `NONCE`.
+
+## Documentation
+
+- [Getting started](https://raw.githubusercontent.com/JamesBrightman/pretty-csp/main/website/docs/getting-started.md): Create a policy and generate its header.
+- [API reference](https://raw.githubusercontent.com/JamesBrightman/pretty-csp/main/website/docs/api.md): Policy composition, keyword exports, validation, matching, and audits.
+- [Testing](https://raw.githubusercontent.com/JamesBrightman/pretty-csp/main/website/docs/testing.md): Request assertions and snapshots with Node, Vitest, or Jest.
+- [Integrations](https://raw.githubusercontent.com/JamesBrightman/pretty-csp/main/website/docs/integrations.md): Node, Express, Next.js, and static React hosting examples.
+- [CLI](https://raw.githubusercontent.com/JamesBrightman/pretty-csp/main/website/docs/cli.md): Starter files, inspection, audits, and snapshot commands.
+- [Security model](https://raw.githubusercontent.com/JamesBrightman/pretty-csp/main/website/docs/security-model.md): Matching limitations and application responsibilities.
