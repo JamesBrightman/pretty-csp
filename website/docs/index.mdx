@@ -1,20 +1,23 @@
 ---
 title: Overview
-description: Use pretty-csp to build, extend, and test Content Security Policies.
+description: CSP as code. Define, compose, test, and review Content Security Policies in TypeScript.
 hide_table_of_contents: true
 ---
 
 import Link from '@docusaurus/Link';
 
-A Content Security Policy (CSP) tells the browser which resources a page may load or execute. With `pretty-csp`, you write that policy in TypeScript and generate the header your server sends.
+`pretty-csp` brings **CSP as code** to TypeScript applications. Define permissions alongside the features that need them, compose reusable rule sets, and test which requests your policy allows. Keep the policy and its tests in version control so permission changes go through the same review as application changes.
 
-- **Readable.** Group permissions by feature, record why they exist, and see which rule set contributes each source.
-- **Extendable.** Add or remove a feature's permissions as a reusable rule set. Add your own audit rules for team conventions.
-- **Testable.** Assert which requests the policy should allow or block. Review changes with audits and snapshots.
+A Content Security Policy (CSP) tells the browser which resources a page may load or execute. Your TypeScript policy is the source of truth; `policy.toHeader()` generates the `Content-Security-Policy` response header your server sends.
+
+- **Readable.** Give permissions a feature name, purpose, and owner. Use `policy.explain()` to trace each source during review.
+- **Extendable.** Import and compose rule sets across policies. Add or remove a feature's permissions without rebuilding the whole policy.
+- **Testable.** Import the policy into your tests, assert expected requests, and review audits and snapshots in CI.
 
 [Build your first policy](getting-started.md), look up an operation in the [API reference](api.md), or [test the policy](testing.md).
 
 ## Try it yourself
 
-<Link to="/playground">Open the playground</Link> to create a policy, extend it
-with named rule sets, and test requests with working code examples.
+<Link to="/playground">Open the playground</Link> to edit a policy module,
+compose named rule sets, and test requests. The header preview shows the output
+generated from your code.

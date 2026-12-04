@@ -6,7 +6,7 @@ export default function PlaygroundPage() {
   return (
     <Layout
       title="Playground"
-      description="Create, extend, and test a Content Security Policy with live code examples."
+      description="Try CSP as code: edit a TypeScript policy, compose rule sets, test requests, and inspect the generated header."
     >
       <PolicyPlayground />
     </Layout>

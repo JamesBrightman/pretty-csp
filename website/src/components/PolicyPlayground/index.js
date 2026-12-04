@@ -174,9 +174,9 @@ test('checks the expected resource permission', () => {
       <header className={styles.intro}>
         <h1>Playground</h1>
         <p>
-          Create a readable policy, extend it with rule sets, and test a
-          request. Edit the policy or toggle a rule set to see the results
-          update.
+          Try CSP as code. Edit a TypeScript policy, compose named rule sets,
+          and test the permissions you expect. The header is generated from your
+          policy definition.
         </p>
       </header>
       <Tabs defaultValue="create" lazy>
@@ -188,8 +188,8 @@ test('checks the expected resource permission', () => {
           <section aria-labelledby="create-heading">
             <h2 id="create-heading">Readable from the start</h2>
             <p>
-              Edit the policy on the left. The generated Content-Security-Policy
-              header updates on the right.
+              Edit the policy module on the left. The generated
+              Content-Security-Policy header updates on the right.
             </p>
             <div className={`${styles.workspace} ${styles.editorWorkspace}`}>
               <div>

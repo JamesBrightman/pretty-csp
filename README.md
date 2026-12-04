@@ -1,14 +1,16 @@
 # pretty-csp
 
-![pretty-csp — a friendlier look at Content Security Policy](website/static/img/pretty-csp-logo.svg)
+![pretty-csp: CSP as code](website/static/img/pretty-csp-logo.svg)
 
-Build Content Security Policies in TypeScript. Group permissions by feature, generate the response header, and review which sources each rule set adds.
+`pretty-csp` is CSP as code for TypeScript applications. Keep your policy alongside application code, compose permissions from named rule sets, and test the requests you expect to allow or block. Generate the response header from that definition.
 
 - **Readable.** Give each rule set a name, purpose, and owner. Use `policy.explain()` to trace a source to every rule set that contributed it.
 - **Extendable.** Add reusable rule sets one at a time or together with `policy.withRuleSet([imageCdn, appApi])`. Remove them as features change, and write custom audit rules for your team's conventions.
 - **Testable.** Assert which requests should pass, check advisory audit findings, and review policy snapshots in CI.
 
-## Example
+## Define and compose a policy
+
+Save this as `src/security/policy.ts`, or choose a location that suits your application. Commit it to version control with the feature code that needs these permissions.
 
 ```ts
 import {
@@ -18,14 +20,14 @@ import {
   NONE,
 } from '@jamesbrightman/pretty-csp';
 
-const imageCdn = defineRuleSet({
+export const imageCdn = defineRuleSet({
   name: 'Image CDN',
   purpose: 'Serve product images',
   owner: 'web',
   rules: { images: ['https://cdn.example.com'] },
 });
 
-const policy = definePolicy({
+const basePolicy = definePolicy({
   base: {
     default: [SELF],
     images: [SELF],
@@ -33,18 +35,49 @@ const policy = definePolicy({
     baseUri: [SELF],
     frameAncestors: [NONE],
   },
-  ruleSets: [imageCdn],
 });
 
-console.log(policy.toHeader());
-console.table(policy.explain());
-
-const image = policy.allows('img-src', 'https://cdn.example.com/product.jpg', {
-  origin: 'https://shop.example.com',
-  redirectCount: 0,
-});
-console.log(image.status); // allowed
+export const policy = basePolicy.withRuleSet(imageCdn);
 ```
+
+Use `basePolicy.withRuleSet([imageCdn, appApi])` to compose several rule sets in one call. Each rule set records the feature's permissions and purpose; `policy.explain()` shows which rule set contributed each source.
+
+## Test the permissions you intend
+
+Import the same policy definition into your tests. Save this beside it as `src/security/policy.test.ts` and run it with `npx tsx --test src/security/policy.test.ts` after adding `tsx` as a dev dependency.
+
+```ts
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { policy } from './policy';
+
+const context = { origin: 'https://shop.example.com', redirectCount: 0 };
+
+test('permits catalog images and blocks an unrelated origin', () => {
+  assert.equal(
+    policy.allows('img-src', 'https://cdn.example.com/product.jpg', context)
+      .status,
+    'allowed',
+  );
+  assert.equal(
+    policy.allows('img-src', 'https://other.example.com/product.jpg', context)
+      .status,
+    'blocked',
+  );
+});
+```
+
+Run policy tests with your application tests in CI. Review a feature's rule-set changes, request assertions, and policy snapshots together in the same pull request.
+
+## Generate the response header
+
+Your server imports the policy and generates the header value when building a response:
+
+```ts
+response.setHeader('Content-Security-Policy', policy.toHeader());
+```
+
+The TypeScript definition is the source of truth. The header string is its generated output. See the [integration examples](https://jamesbrightman.github.io/pretty-csp/docs/integrations) for server and static-host setups.
 
 Your server sets the header, renders per-response nonces when needed, and configures reporting. Request checks can return `indeterminate` when context is missing. Verify your rollout in the browsers you support.
 

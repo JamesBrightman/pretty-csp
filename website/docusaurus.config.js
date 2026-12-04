@@ -1,7 +1,8 @@
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: 'pretty-csp',
-  tagline: 'A clearer way to design and review Content Security Policies.',
+  tagline:
+    'CSP as code. Readable, extendable, testable policies in TypeScript.',
   favicon: 'img/pretty-csp-icon.svg',
   url: 'https://jamesbrightman.github.io',
   baseUrl: '/pretty-csp/',

@@ -1,7 +1,9 @@
 ---
 title: Concepts
-description: Learn how readable, extendable, and testable policies work.
+description: Manage CSP as code with readable policy definitions, reusable rule sets, and tests.
 ---
+
+A policy is part of your application source. Store it in a TypeScript module, import it where needed, and review changes in version control. `pretty-csp` turns that definition into the header the browser enforces.
 
 ## Readable through purpose and attribution
 
@@ -26,5 +28,11 @@ Teams can extend policy review with [custom audit rules](api.md#audit). For exam
 - A request test asks whether a needed URL is allowed or an unrelated URL is blocked.
 - A snapshot records the directives and their contributors so policy changes appear in code review.
 - An audit highlights patterns that need review.
+
+## Review policy changes with application changes
+
+When a feature needs a new CDN or API, add its permission to a named rule set and add a test for the expected request. Review the purpose, owner, and tests in the same pull request as the feature. If you use snapshots, commit the changed snapshot after checking its directives and contributors.
+
+Your tests and server import the same policy definition. Call `policy.toHeader()` in the server, or generate your static host's header configuration during the build. Regenerate that output when the policy changes.
 
 See the [security model](security-model.md) for what still needs browser verification.

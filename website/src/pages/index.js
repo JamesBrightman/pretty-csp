@@ -4,16 +4,17 @@ import Layout from '@theme/Layout';
 
 export default function Home() {
   return (
-    <Layout description="Build and review Content Security Policies in TypeScript.">
+    <Layout description="CSP as code for TypeScript applications. Compose reusable policies, test permissions, and generate the response header.">
       <main className="home">
         <section className="home-intro" aria-labelledby="home-title">
           <p className="home-wordmark">
             pretty-csp <span aria-hidden="true">★</span>
           </p>
-          <h1 id="home-title">Build and review Content Security Policies</h1>
+          <h1 id="home-title">CSP as code.</h1>
           <p className="home-description">
-            Build a readable policy from named rule sets. Extend it as your app
-            changes, and test which requests it allows before shipping.
+            Keep your Content Security Policy alongside your application code.
+            Compose named rule sets, test permissions, and review changes in
+            version control. Generate the response header from your policy.
           </p>
           <div className="home-actions">
             <Link className="button button--primary" to="/docs/getting-started">
@@ -28,7 +29,7 @@ export default function Home() {
           <ul>
             <li>
               <Link to="/docs/concepts">Concepts</Link>
-              <span>How policies and rule sets fit together</span>
+              <span>Readable, extendable, testable policies</span>
             </li>
             <li>
               <Link to="/docs/api">API reference</Link>
